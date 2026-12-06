@@ -366,26 +366,30 @@ struct RemoteLibrarySessionTests {
         await session.playback.settle()
         #expect(session.localAudio.queue.shuffled && session.localAudio.queue.items.count == 3)
 
-        // Matrix screensaver is exited cleanly by resumeSource across localMusic, video, and spotify
-        #expect(model.startMatrix())
+        // Resuming music keeps the screensaver, which moves with it; resuming video exits it.
+        #expect(session.localAudio.setPaused(true))
+        #expect(model.startScreensaver(.matrix))
         await session.playback.settle()
         #expect(model.screensaver == .matrix && session.localAudio.paused)
         #expect(server.execute(.resumeSource(source: .localMusic)) == nil)
         await session.playback.settle()
-        #expect(model.screensaver == .off && !session.localAudio.paused)
+        #expect(model.screensaver == .matrix && !session.localAudio.paused)
+        model.stopScreensaver()
 
-        #expect(model.startMatrix())
+        #expect(model.startScreensaver(.nebula))
         await session.playback.settle()
-        #expect(model.screensaver == .matrix)
+        #expect(model.screensaver == .nebula)
         #expect(server.execute(.resumeSource(source: .video)) == nil)
         await session.playback.settle()
         #expect(model.screensaver == .off)
 
-        #expect(model.startMatrix())
+        #expect(model.startScreensaver(.bloom))
+        model.receive(.property(.paused, .flag(true)))
         await session.playback.settle()
         #expect(server.execute(.resumeSource(source: .spotify)) == nil)
         await session.playback.settle()
-        #expect(model.screensaver == .off)
+        #expect(model.screensaver == .bloom)
+        model.stopScreensaver()
         session.music.acceptsPlayback = false
         #expect(server.execute(.resumeSource(source: .spotify)) == .noMedia)
 

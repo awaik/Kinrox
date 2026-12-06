@@ -44,7 +44,7 @@ struct CollectionHeader: View {
                                     .font(.system(size: 11))
                                     .foregroundStyle(Palette.textTertiary)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                             .accessibilityLabel(L10n.text("Clear search"))
                         }
                     }
@@ -99,7 +99,7 @@ struct CollectionHeader: View {
                         }.padding(.horizontal, 12).frame(height: 36)
                             .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
                             .contentShape(Rectangle())
-                    }.buttonStyle(.plain).disabled(!model.canMutate)
+                    }.buttonStyle(.plainFullArea).disabled(!model.canMutate)
                         .accessibilityLabel(L10n.format("Favorite: %@", album.title))
                         .accessibilityValue(
                             model.library.savedAlbumIDs.contains(album.id)
@@ -149,7 +149,7 @@ struct CollectionHeader: View {
                             model.selection.albumID == nil ? Palette.glassStrong : Palette.glass,
                             in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
 
                 ForEach(model.sortedAlbums) { item in
                     Button {
@@ -169,7 +169,7 @@ struct CollectionHeader: View {
                                     ? Palette.ember.opacity(0.16) : Palette.glass,
                                 in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                 }
             }
         }

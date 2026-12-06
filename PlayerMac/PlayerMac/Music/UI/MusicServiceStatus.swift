@@ -16,7 +16,7 @@ struct MusicServiceStatus: View {
                     case .playlist(let id) = model.selection.source
                 {
                     SpotifyContentLink(kind: "playlist", id: id)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                         .foregroundStyle(Palette.flame)
                 } else if showsAction {
                     Button(buttonTitle(message)) {
@@ -29,7 +29,7 @@ struct MusicServiceStatus: View {
                         } else {
                             model.retry()
                         }
-                    }.buttonStyle(.plain).foregroundStyle(Palette.flame)
+                    }.buttonStyle(.plainFullArea).foregroundStyle(Palette.flame)
                 }
             }.font(.system(size: 12)).padding(.horizontal, 20).padding(.vertical, 14)
         }

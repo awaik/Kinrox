@@ -1,13 +1,17 @@
 import AppKit
 import MusicCore
 import Observation
+import RemoteProtocol
 import SwiftUI
 
 struct DeckView: View {
     @Bindable var model: MusicViewModel
     let compact: Bool
     var width: CGFloat = 1440
+    var screensaver: Screensaver = .off
+    var startScreensaver: ((Screensaver) -> Void)?
     @State private var clock = MusicDisplayClock()
+    @State private var showsScreensavers = false
     @State private var windowVisible = true
 
     var body: some View {
@@ -72,6 +76,16 @@ struct DeckView: View {
                         }
                         MusicActionButton(title: L10n.text("Queue"), symbol: "list.bullet") {
                             model.select(.queue)
+                        }
+                        if let startScreensaver {
+                            MusicActionButton(
+                                title: L10n.text("Screensaver"), symbol: "sparkles.tv"
+                            ) { showsScreensavers.toggle() }
+                            .screensaverPicker(
+                                isPresented: $showsScreensavers, current: screensaver,
+                                start: startScreensaver
+                            )
+                            .accessibilityIdentifier("music-screensaver-button")
                         }
                     }
                 }
@@ -197,7 +211,7 @@ struct DeckView: View {
             MusicIcon(name: icon, size: 14).frame(width: compact ? 38 : 46, height: 36)
                 .foregroundStyle(active ? Palette.ember : Palette.textPrimary).contentShape(
                     Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel(title).help(title)
+        }.buttonStyle(.plainFullArea).accessibilityLabel(title).help(title)
             .disabled(!enabled)
     }
 

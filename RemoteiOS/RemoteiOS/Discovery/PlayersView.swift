@@ -111,7 +111,7 @@ struct DeviceRow: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: 22))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .opacity(isAvailable ? 1 : 0.4)
         .sensoryFeedback(.selection, trigger: player.status)
     }

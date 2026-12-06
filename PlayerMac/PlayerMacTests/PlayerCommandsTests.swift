@@ -11,7 +11,7 @@ struct PlayerCommandsTests {
         let model = makeModel(engine)
         await open(URL(fileURLWithPath: "/tmp/Movie.mkv"), in: model)
         model.receive(.property(.paused, .flag(true)))
-        #expect(model.startMatrix())
+        #expect(model.startScreensaver(.matrix))
         #expect(!model.showHome())
         let session = PlayerSession(
             recents: RecentFilesStore(
@@ -26,19 +26,16 @@ struct PlayerCommandsTests {
         await model.shutdown()
     }
 
-    @Test func matrixPreparationCanBeCancelledBeforeSourcesPause() async throws {
-        let model = makeModel(FakePlayerEngine())
-        var finishPreparation: ((Bool) -> Void)?
-        model.beforeStartingMatrix = {
-            finishPreparation = $0
-            return true
-        }
+    @Test func screensaverStartCanBeCancelledWhileTheMovieIsPausing() async throws {
+        let engine = FakePlayerEngine()
+        let model = makeModel(engine)
+        await open(URL(fileURLWithPath: "/tmp/Movie.mkv"), in: model)
+        model.receive(.property(.paused, .flag(false)))
         var results: [Bool] = []
-        #expect(model.startMatrix { results.append($0) })
+        #expect(model.startScreensaver(.kaleido) { results.append($0) })
         #expect(model.isStartingScreensaver)
         #expect(model.stopScreensaver())
-        let finish = try #require(finishPreparation)
-        finish(true)
+        model.receive(.property(.paused, .flag(true)))
         #expect(model.screensaver == .off)
         #expect(results == [false])
         await model.shutdown()

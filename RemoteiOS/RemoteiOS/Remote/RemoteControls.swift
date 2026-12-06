@@ -144,6 +144,6 @@ struct PillButton: View {
                     in: Capsule(), tint: isOn ? Palette.ember.opacity(0.18) : nil, interactive: true
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
     }
 }

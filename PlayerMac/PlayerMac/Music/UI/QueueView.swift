@@ -97,7 +97,7 @@ struct CompactQueueColumn: View {
                                         .font(.system(size: 10, weight: .medium))
                                         .foregroundStyle(Palette.flame)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.plainFullArea)
                                 .padding(.trailing, 8)
                                 .padding(.top, 6)
                             }
@@ -169,7 +169,7 @@ struct CompactQueueColumn: View {
             Spacer(minLength: 4)
             Button(L10n.text("Stop"), action: model.stopDiscoveryRadio)
                 .accessibilityLabel(L10n.text("Stop adding similar tracks"))
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
         }
@@ -275,7 +275,7 @@ private struct CompactQueueRow: View {
                             .frame(width: 18, height: 22)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .help(L10n.text("Move up"))
                     .accessibilityLabel(L10n.text("Move up"))
 
@@ -287,7 +287,7 @@ private struct CompactQueueRow: View {
                             .frame(width: 18, height: 22)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .help(L10n.text("Move down"))
                     .accessibilityLabel(L10n.text("Move down"))
                 }
@@ -313,7 +313,7 @@ private struct CompactQueueRow: View {
                         .contentShape(Rectangle())
                         .hoverHelp(L10n.text("Remove from queue"), active: hovered)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .accessibilityLabel(L10n.text("Remove from queue"))
             }
         }

@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "A Kinrox Remote személyes, nem kereskedelmi használatra ingyenes. Az üzleti használat, az értékesítés és a fizetős előfizetések tilosak.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "A Macre készült Kinrox GNU GPL v3 licencű, nyílt forráskódú szoftver.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ ezen fut: %@";
+"%@ screensaver. Press Escape to exit." = "%@ képernyővédő. A kilépéshez nyomd meg az Escape billentyűt.";
+"A Julia fractal in bloom." = "Kivirágzó Julia-fraktál.";
+"A flight through a fractal nebula." = "Repülés egy fraktál csillagködön át.";
+"Active on Mac" = "Aktív a Macen";
+"Anime code rain in 3D." = "Anime kódeső 3D-ben.";
+"Aurora" = "Sarki fény";
+"Bloom" = "Virágzás";
+"Bubbles" = "Buborékok";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc: kilépés. A lejátszott film szünetel, a zene szól tovább.";
+"Exit Screensaver" = "Kilépés a képernyővédőből";
+"Iridescent fractal bubbles." = "Irizáló fraktálbuborékok.";
+"Kaleidoscope" = "Kaleidoszkóp";
+"Music keeps playing; the visuals follow it." = "A zene szól tovább, a látvány követi.";
+"Nebula" = "Csillagköd";
+"Neon kaleidoscope patterns." = "Neon kaleidoszkópminták.";
+"Silky northern lights." = "Selymes sarki fény.";
+"Start %@" = "%@ indítása";
+"To move with the music, allow Kinrox to record system audio." = "Hogy a látvány a zenére mozogjon, engedélyezd a Kinroxnak a rendszerhang rögzítését.";
+"Turn Off" = "Kikapcsolás";
+"Turn Off Screensaver" = "Képernyővédő kikapcsolása";
+"Update Kinrox on Mac for more screensavers." = "További képernyővédőkért frissítsd a Kinroxot a Macen.";
+"Visuals move with the music playing in Kinrox." = "A látvány a Kinroxban szóló zenére mozog.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Képernyővédő";
 "Screensavers" = "Képernyővédők";
 "Paused" = "Szüneteltetve";
 "On %@" = "Ezen: %@";
-"Matrix is running on %@" = "A Matrix ezen fut: %@";
-"Falling green code. No sound." = "Hulló zöld kód. Hang nélkül.";
-"Active on Mac. No sound." = "Aktív a Macen. Hang nélkül.";
 "Starting pauses the movie. Your position is preserved." = "Indításkor a film szünetel. A lejátszási pozíció megmarad.";
 "%@ · Paused at %@" = "%@ · Szüneteltetve itt: %@";
-"Turn On Matrix" = "Matrix bekapcsolása";
-"Turn Off Matrix" = "Matrix kikapcsolása";
 "On Mac: Esc exits the screensaver." = "Macen: az Esc bezárja a képernyővédőt.";
 "The movie stays paused." = "A film szüneteltetve marad.";
 "Update Kinrox on Mac to use screensavers." = "A képernyővédőkhöz frissítsd a Kinroxot a Macen.";
@@ -279,7 +299,6 @@
 "Volume up" = "Hangosítás";
 "Esc — exit" = "Esc — kilépés";
 "Esc — exit · Movie paused" = "Esc — kilépés · A film szünetel";
-"Matrix screensaver. Press Escape to exit." = "Matrix képernyővédő. A kilépéshez nyomd meg az Escape billentyűt.";
 "The movie could not be paused. Try again." = "Nem sikerült szüneteltetni a filmet. Próbáld újra.";
 
 /* Music mode — Figma page 08. */

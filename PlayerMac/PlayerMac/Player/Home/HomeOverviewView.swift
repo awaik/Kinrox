@@ -44,7 +44,7 @@ struct HomeOverviewView: View {
                                 HomeContinueCard(item: item, artwork: store.artwork).frame(
                                     width: 290)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                         }
                     }
                 }.scrollIndicators(.never)
@@ -65,7 +65,7 @@ struct HomeOverviewView: View {
                             } label: {
                                 HomeVideoCard(card: card, artwork: store.artwork).frame(width: 150)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                             .disabled(card.series == nil && card.item.isOffline)
                         }
                     }
@@ -88,7 +88,7 @@ struct HomeOverviewView: View {
                                     HomeAlbumCard(album: album, artwork: store.artwork).frame(
                                         width: 126)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.plainFullArea)
                             }
                         }
                     }.scrollIndicators(.never)
@@ -107,7 +107,7 @@ struct HomeOverviewView: View {
                 Label(L10n.text("Show all  →"), systemImage: "chevron.right")
                     .labelStyle(.titleOnly)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .foregroundStyle(Palette.flame)
             .font(KinroxFont.caption)
         }

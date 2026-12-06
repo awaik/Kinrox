@@ -1,10 +1,10 @@
 import RemoteProtocol
 
 extension RemoteServer {
-    /// Matrix can fail while waiting for pause. Keep its reply pending without blocking
+    /// A screensaver can fail while waiting for pause. Keep its reply pending without blocking
     /// incoming commands, so another phone or Esc can still cancel the start.
     func execute(_ command: Command, completion: @escaping (ProtocolError.Code?) -> Void) {
-        guard case .setScreensaver(.matrix) = command else {
+        guard case .setScreensaver(let kind) = command, kind.isActive else {
             completion(execute(command))
             return
         }
@@ -12,7 +12,7 @@ extension RemoteServer {
             completion(.noMedia)
             return
         }
-        model.startMatrix { completion($0 ? nil : .internal) }
+        model.startScreensaver(kind) { completion($0 ? nil : .internal) }
     }
 
     /// ack signals accepted command. Confirmed state arrives from engine later.
@@ -35,7 +35,7 @@ extension RemoteServer {
             case .toggleFullscreen: return model.toggleFullscreen() ? nil : .internal
             case .setFullscreen(let value): return model.setFullscreen(value) ? nil : .internal
             case .setScreensaver(let value):
-                let ok = value == .matrix ? model.startMatrix() : model.stopScreensaver()
+                let ok = value.isActive ? model.startScreensaver(value) : model.stopScreensaver()
                 return ok ? nil : .internal
             default: break
             }
@@ -66,7 +66,8 @@ extension RemoteServer {
         let accepted: Bool
         switch command {
         case .setScreensaver(let screensaver):
-            accepted = screensaver == .matrix ? model.startMatrix() : model.stopScreensaver()
+            accepted =
+                screensaver.isActive ? model.startScreensaver(screensaver) : model.stopScreensaver()
         case .setVolume(let value): accepted = model.setVolume(value)
         case .toggleFullscreen: accepted = model.toggleFullscreen()
         case .setFullscreen(let value): accepted = model.setFullscreen(value)

@@ -1,6 +1,6 @@
 ---
 name: general-release
-description: "General Kinrox Mac release at the owner's explicit request ('release', '/general-release', and equivalents in their language): reviews everything accumulated on main above origin/main through agy (Gemini), assesses and applies findings through agy (Gemini 4 Neon High), the orchestrator's control, then the orchestrator itself bumps the version, runs the checks, builds the signed notarized DMG with Scripts/build-release.sh, commits, tags, pushes, publishes the GitHub Release, updates the website and Sparkle appcast, and verifies Pages and the live feed. Do not use inside stage agents. The iPhone Remote App Store release is separate."
+description: "General Kinrox Mac release at the owner's explicit request ('release', '/general-release', and equivalents in their language): reviews everything accumulated on main above origin/main through Codex (gpt-6.2-astra, high reasoning effort), assesses and applies findings through agy (Gemini 4 Neon High), the orchestrator's control, then the orchestrator itself bumps the version, runs the checks, builds the signed notarized DMG with Scripts/build-release.sh, commits, tags, pushes, publishes the GitHub Release, updates the website and Sparkle appcast, and verifies Pages and the live feed. Do not use inside stage agents. The iPhone Remote App Store release is separate."
 ---
 
 # General Kinrox Mac release
@@ -16,16 +16,16 @@ are not carried into the chat. Reading or copying this skill does not authorize 
 | Stage | Who | Result |
 |---|---|---|
 | 0. Single tree | you | one main checkout on `main`, no extra branches or worktrees |
-| 1. Review | `agy --dangerously-skip-permissions --model "Gemini 4 Carbon (High)"`, timeout 5400 s, [`prompts/review.md`](prompts/review.md) | `review.md`: CRITICAL / MAJOR / MINOR and release readiness |
+| 1. Review | `codex exec --dangerously-bypass-approvals-and-sandbox --model gpt-6.2-astra --config model_reasoning_effort="high"`, timeout 5400 s, [`prompts/review.md`](prompts/review.md) | `review.md`: CRITICAL / MAJOR / MINOR and release readiness |
 | 2. Apply | `agy --dangerously-skip-permissions --model "Gemini 4 Neon (High)" --output-format json`, [`prompts/apply.md`](prompts/apply.md) | justified findings fixed locally, targeted checks green |
 | 3. Control | you | `control.md` with the verdict, including performance measurements |
 | 4. Release | you, from the rendered [`prompts/release-orchestrator.md`](prompts/release-orchestrator.md) + [`prompts/release.md`](prompts/release.md); `RELEASE_AGENT=agy` hands it to agy `Gemini 4 Neon (Medium)` | version bump, notes, full checks, `build-release.sh`, commit, tag, push, GitHub Release, site and appcast, Pages check |
 | 5. Verify and report | you | independent check of Git, GitHub, and the live site; report to the owner |
 
 [`run.sh`](run.sh) runs the agent stages from this directory. Keep the inherited model
-defaults; change `AGY_MODEL`, `AGY_TIMEOUT`, `APPLY_EFFORT`, `RELEASE_AGENT`, or
+defaults; change `REVIEW_TIMEOUT`, `AGY_TIMEOUT`, `APPLY_EFFORT`, `RELEASE_AGENT`, or
 `RELEASE_EFFORT` only at the owner's request.
-Codex is no longer used (owner decision 2026-11-20). Agent stages run on agy `Gemini 4 Neon`
+The apply and agent-release stages run on agy `Gemini 4 Neon` (owner decision 2026-11-20)
 at the level of their effort: apply at `high` (`Gemini 4 Neon (High)`), and
 `APPLY_EFFORT=xhigh` (`Gemini 4 Neon (XHigh)`) for complex architectural packages, a package
 the owner marks as hard, or after a `high` round fails on reasoning; an agent release
@@ -33,9 +33,11 @@ the owner marks as hard, or after a `high` round fails on reasoning; an agent re
 `max`/`ultra` level, and `run.sh` refuses any other value. The release is yours by default.
 agy loads `AGENTS.md` through `GEMINI.md`, so prompts never ask it to re-read the file. Keep
 `AGENTS.md` lean: release history goes to `docs/releases/HISTORY.md`. The review uses only
-`Gemini 4 Carbon (High)` (owner decision 2026-11-11); `run.sh` refuses Gemini 4 Argon,
-Gemini 3.8 Flash, and lower Carbon levels for `AGY_MODEL`. A review longer than `AGY_TIMEOUT`
-is stopped with its process group.
+Codex `gpt-6.2-astra` with `high` reasoning effort (owner decision 2026-12-06, replacing
+agy `Gemini 4 Carbon (High)`); `run.sh` refuses any other `REVIEW_MODEL` or `REVIEW_EFFORT`.
+Codex reads `AGENTS.md` itself; `run.sh` raises `project_doc_max_bytes` (`CODEX_DOC_BYTES`,
+131072) so the file is not truncated. A review longer than `REVIEW_TIMEOUT` is stopped with
+its process group; the agy idle watchdog does not apply to the Codex review.
 
 ## Authority
 
@@ -89,7 +91,7 @@ fully merged. Then rerun.
    directory without starting agents.
 
 A run directory holds `summary.md` (stages, changed paths per stage, tree state), `review.md`,
-`review.log`, `apply-N.json` (raw agy answer), `apply-N.last.md`, `apply-N.log`, `release-N.last.md`, `release-N.log`,
+`review.last.md` (Codex's final message), `review.log`, `apply-N.json` (raw agy answer), `apply-N.last.md`, `apply-N.log`, `release-N.last.md`, `release-N.log`,
 `*.prompt.md`, `questions.md` / `answers.md`, `control.md`, `release.env`, `state.env`,
 `git-status-before.txt`, `git-status-release.txt`, `unpushed-commits.txt`,
 `origin-ahead-commits.txt`, and `fingerprint-*.json` snapshots.
@@ -148,7 +150,13 @@ beyond the stage-2 edits.
    the owner to export them before `--release` (`run.sh` also refuses without them).
 7. **Decision.** Fix a small obvious defect yourself and recheck the affected part. Return a
    substantial one to the executor: remarks in `answers.md` (source `orchestrator: control`)
-   and `run.sh --resume "<run>"`, at most two such rounds, then ask the owner. Anything
+   and `run.sh --resume "<run>"`, all control findings in one batch and one round only
+   (owner decision 2026-11-30: one review, one fix round). After that round there is no
+   second review and no new round: check the round's diff and gates yourself, fix anything
+   critical (a regression of the package or a broken requirement with a concrete scenario
+   and an irreversible effect: user data loss, access, secrets, external writes, the user's
+   audio) yourself and recheck the affected part, and record the rest in `control.md` as a
+   remainder for the owner. Another round only on the owner's decision. Anything
    needing an owner decision goes through the question tool; do not release without it.
 8. **`control.md`** in the run directory: what you checked and found, fixes, checks with
    results, notes for the release (items for the notes, compatibility, excluded files,

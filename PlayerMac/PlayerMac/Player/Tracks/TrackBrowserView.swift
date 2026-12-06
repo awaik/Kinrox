@@ -53,7 +53,7 @@ struct TrackBrowserView: View {
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                         }
-                        .buttonStyle(.plain).accessibilityLabel(L10n.text("Clear search"))
+                        .buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Clear search"))
                     }
                 }
                 .padding(compact ? 8 : 12)
@@ -75,7 +75,7 @@ struct TrackBrowserView: View {
                 TrackStatusView(controller: controller)
                 HStack {
                     Button(L10n.text("Choose search folder…")) { controller.presentation = .scope }
-                        .buttonStyle(.plain).foregroundStyle(Palette.flame)
+                        .buttonStyle(.plainFullArea).foregroundStyle(Palette.flame)
                     Spacer()
                     Button(L10n.text("Refresh list")) { controller.refresh() }
                         .buttonStyle(.bordered)
@@ -123,7 +123,7 @@ struct TrackBrowserView: View {
                 .background(
                     folder == path ? Palette.glassStrong : .clear,
                     in: RoundedRectangle(cornerRadius: 6))
-        }.buttonStyle(.plain).help(path)
+        }.buttonStyle(.plainFullArea).help(path)
     }
 
     private func filterButton(_ type: MediaTrackKind?, title: String) -> some View {
@@ -136,7 +136,7 @@ struct TrackBrowserView: View {
                 .background(
                     kind == type ? Palette.glassStrong : .clear,
                     in: RoundedRectangle(cornerRadius: 8))
-        }.buttonStyle(.plain).accessibilityAddTraits(kind == type ? .isSelected : [])
+        }.buttonStyle(.plainFullArea).accessibilityAddTraits(kind == type ? .isSelected : [])
     }
 
     private var fileList: some View {

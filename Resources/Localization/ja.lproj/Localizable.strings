@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote は個人の非商用利用に限り無料です。業務利用、販売、有料サブスクリプションは禁止されています。";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Mac 版 Kinrox は GNU GPL v3 ライセンスのオープンソースソフトウェアです。";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ が %@ で動作中";
+"%@ screensaver. Press Escape to exit." = "%@ スクリーンセーバー。Escape キーで終了します。";
+"A Julia fractal in bloom." = "花開くジュリア集合のフラクタル。";
+"A flight through a fractal nebula." = "フラクタル星雲をめぐる飛行。";
+"Active on Mac" = "Mac で動作中";
+"Anime code rain in 3D." = "アニメ風 3D コードレイン。";
+"Aurora" = "オーロラ";
+"Bloom" = "ブルーム";
+"Bubbles" = "バブル";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc キーで終了。再生中の動画は一時停止し、音楽は再生を続けます。";
+"Exit Screensaver" = "スクリーンセーバーを終了";
+"Iridescent fractal bubbles." = "虹色に輝くフラクタルの泡。";
+"Kaleidoscope" = "万華鏡";
+"Music keeps playing; the visuals follow it." = "音楽は再生を続け、映像がそれに合わせて動きます。";
+"Nebula" = "星雲";
+"Neon kaleidoscope patterns." = "ネオンの万華鏡模様。";
+"Silky northern lights." = "シルクのようなオーロラ。";
+"Start %@" = "%@ を開始";
+"To move with the music, allow Kinrox to record system audio." = "音楽に合わせて動かすには、Kinrox にシステムオーディオの録音を許可してください。";
+"Turn Off" = "停止";
+"Turn Off Screensaver" = "スクリーンセーバーを停止";
+"Update Kinrox on Mac for more screensavers." = "Mac の Kinrox を更新すると、さらに多くのスクリーンセーバーを使えます。";
+"Visuals move with the music playing in Kinrox." = "Kinrox で再生中の音楽に合わせて映像が動きます。";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "スクリーンセーバー";
 "Screensavers" = "スクリーンセーバー";
 "Paused" = "一時停止中";
 "On %@" = "%@ の画面";
-"Matrix is running on %@" = "%@ で Matrix が動作中";
-"Falling green code. No sound." = "降り注ぐ緑のコード。音はありません。";
-"Active on Mac. No sound." = "Mac で動作中。音はありません。";
 "Starting pauses the movie. Your position is preserved." = "開始すると動画は一時停止し、再生位置が保持されます。";
 "%@ · Paused at %@" = "%@ · %@ で一時停止";
-"Turn On Matrix" = "Matrix を開始";
-"Turn Off Matrix" = "Matrix を停止";
 "On Mac: Esc exits the screensaver." = "Mac：Esc キーでスクリーンセーバーを終了します。";
 "The movie stays paused." = "動画は一時停止のままです。";
 "Update Kinrox on Mac to use screensavers." = "スクリーンセーバーを使うには Mac の Kinrox を更新してください。";
@@ -279,7 +299,6 @@
 "Volume up" = "音量を上げる";
 "Esc — exit" = "Esc — 終了";
 "Esc — exit · Movie paused" = "Esc — 終了 · 動画は一時停止中";
-"Matrix screensaver. Press Escape to exit." = "Matrix スクリーンセーバー。Escape キーで終了します。";
 "The movie could not be paused. Try again." = "動画を一時停止できませんでした。もう一度お試しください。";
 
 /* Music mode — Figma page 08. */

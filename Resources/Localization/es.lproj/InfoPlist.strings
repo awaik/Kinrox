@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox usa tu red local para conectar el mando del iPhone y el reproductor del Mac.";
+"NSAudioCaptureUsageDescription" = "Kinrox escucha la música que reproduce para que los salvapantallas se muevan al ritmo. El audio se queda en este Mac.";

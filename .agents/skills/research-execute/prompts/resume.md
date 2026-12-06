@@ -2,6 +2,8 @@
 
 The previous stage stopped for questions. These answers clarify the authorized
 scope; they do not override `AGENTS.md` or authorize release or unrelated work.
+If the orchestrator checked the plan after review and accepted or removed review
+edits and out-of-scope proposals, that decision overrides the review text.
 
 Document: {{DOC_FILE}}
 Stage: {{STAGE}}

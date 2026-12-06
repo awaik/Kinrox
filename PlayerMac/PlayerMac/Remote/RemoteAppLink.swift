@@ -60,7 +60,7 @@ struct OpenRemoteInAppStoreButton: View {
             .font(KinroxFont.bodyStrong)
             .foregroundStyle(Palette.flame)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .help(RemoteAppLink.url.absoluteString)
     }
 }

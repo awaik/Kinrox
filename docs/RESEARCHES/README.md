@@ -120,7 +120,11 @@ not only in chat. Include at least:
 1. Symptoms, expected behavior, and a verifiable reproduction.
 2. Confirmed causes, with hypotheses and unverified claims identified separately.
 3. Defect class, affected paths, and the files responsible for them.
-4. Proposed correction, alternatives, and compatibility or security constraints.
+4. Proposed correction, alternatives, and compatibility or security constraints,
+   preceded by a `Boundaries` section: limits that review and implementation do
+   not widen without an owner decision (for example, "no migrations or new
+   tables"); a reviewer only proposes new mechanisms in `Review proposals outside
+   scope` (owner decision 2026-12-06).
 5. Regression before the fix, checks after it, and acceptance criteria.
 6. Actual results, remaining limitations, and release status.
 

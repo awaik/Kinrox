@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # General Kinrox Mac release: everything on `main` above origin/main (local commits and
 # uncommitted changes) ships as one signed, notarized release.
-#   1) review of the whole package - agy (Gemini), report review.md;
+#   1) review of the whole package - codex gpt-6.2-astra (high), report review.md;
 #   2) assessment and application of justified findings - agy Gemini 4 Neon (High), locally; stop for
 #      the orchestrator's control (exit 11);
 #   3) release: version bump, release notes, full checks, build-release.sh, mounted-DMG
@@ -31,11 +31,15 @@ FINGERPRINT="$REPO/.agents/skills/research-execute/fingerprint.mjs"
 [ -f "$REPO/.agents/lib/agy-watch.sh" ] || fail "Missing $REPO/.agents/lib/agy-watch.sh (agy idle watchdog)."
 . "$REPO/.agents/lib/agy-watch.sh"
 STATE_ROOT="$REPO/.tmp/scratch/general-release"
-# Owner decision 2026-11-11: the review uses only Gemini 4 Carbon (High); Argon and 3.8 Flash are refused.
-AGY_MODEL="${AGY_MODEL:-Gemini 4 Carbon (High)}"
+# Owner decision 2026-12-06: the review runs on Codex gpt-6.2-astra with high reasoning effort only.
+REVIEW_MODEL="${REVIEW_MODEL:-gpt-6.2-astra}"
+REVIEW_EFFORT="${REVIEW_EFFORT:-high}"
+REVIEW_TIMEOUT="${REVIEW_TIMEOUT:-5400}"
+# AGENTS.md is about 64 KB; Codex's default project-doc limit would truncate it.
+CODEX_DOC_BYTES="${CODEX_DOC_BYTES:-131072}"
 AGY_TIMEOUT="${AGY_TIMEOUT:-5400}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-$AGY_TIMEOUT}"
-# Owner decision 2026-11-20: Codex is no longer used. Agent stages run on agy Gemini 4 Neon at the
+# Owner decision 2026-11-20: the apply and agent-release stages run on agy Gemini 4 Neon at the
 # level of their effort: apply high (xhigh for complex architectural or hard packages), an agent
 # release medium. The orchestrator performs the release by default.
 APPLY_EFFORT="${APPLY_EFFORT:-high}"
@@ -68,10 +72,8 @@ else
   [ -z "$VERSION$BUILD" ] || { echo "--version/--build belong to a new run only" >&2; exit 2; }
   [ "$DRY_RUN" = 0 ] || { echo "--dry-run works with a new run only" >&2; exit 2; }
 fi
-case "$(printf '%s' "$AGY_MODEL" | tr '[:upper:]' '[:lower:]')" in
-  *gemini*) [ "$AGY_MODEL" = "Gemini 4 Carbon (High)" ] || \
-    fail "Forbidden agy model: $AGY_MODEL. Only Gemini 4 Carbon (High) is allowed (owner decision 2026-11-11)." ;;
-esac
+[ "$REVIEW_MODEL" = gpt-6.2-astra ] && [ "$REVIEW_EFFORT" = high ] || \
+  fail "Forbidden review model: $REVIEW_MODEL ($REVIEW_EFFORT). Only Codex gpt-6.2-astra (high) is allowed (owner decision 2026-12-06)."
 case "$RELEASE_AGENT" in orchestrator|agy) ;; *) fail "RELEASE_AGENT must be orchestrator or agy." ;; esac
 # agy model names carry the reasoning level; Neon has no max/ultra level.
 neon_model() {
@@ -82,7 +84,8 @@ neon_model() {
 }
 neon_model "$APPLY_EFFORT" >/dev/null || fail "APPLY_EFFORT must be low, medium, high, or xhigh."
 [ "$RELEASE_AGENT" != agy ] || neon_model "$RELEASE_EFFORT" >/dev/null || fail "RELEASE_EFFORT must be low, medium, high, or xhigh."
-case "$AGY_TIMEOUT" in ""|*[!0-9]*|0*) fail "AGY_TIMEOUT must be a positive number of seconds." ;; esac
+case "$REVIEW_TIMEOUT" in ""|*[!0-9]*|0*) fail "REVIEW_TIMEOUT must be a positive number of seconds." ;; esac
+case "$CODEX_DOC_BYTES" in ""|*[!0-9]*|0*) fail "CODEX_DOC_BYTES must be a positive number of bytes." ;; esac
 case "$AGENT_TIMEOUT" in ""|*[!0-9]*|0*) fail "AGENT_TIMEOUT must be a positive number of seconds." ;; esac
 if [ -n "${GENERAL_RELEASE_STAGE:-}${RESEARCH_EXECUTE_STAGE:-}" ]; then
   fail "Nested pipeline execution is prohibited (stage: ${GENERAL_RELEASE_STAGE:-${RESEARCH_EXECUTE_STAGE:-}})."
@@ -97,26 +100,21 @@ log() {
   return 0
 }
 result_line() { grep -a -h 'RESULT:' "$@" 2>/dev/null | tail -n 1 | sed 's/.*RESULT:/RESULT:/' | tr -d '`*'; }
+valid_review_result() {
+  local line
+  line="$(awk 'NF { line = $0 } END { print line }' "$1" 2>/dev/null | tr -d '`*\r')"
+  [[ "$line" =~ ^RESULT:\ CRITICAL\ [0-9]+\ /\ MAJOR\ [0-9]+\ /\ MINOR\ [0-9]+\ -\ .+$ ]]
+}
 minutes_since() { echo $(( ($(date +%s) - $1) / 60 )); }
 dirty_count() { git -C "$REPO" status --porcelain --untracked-files=all | wc -l | tr -d ' '; }
 xcconfig_value() { sed -n "s/^$1 = //p" "$REPO/Config/PlayerMac.xcconfig" | head -n 1 | tr -d '[:space:]'; }
 
 save_state() {
-  {
-    printf 'VERSION=%q\n' "$VERSION"
-    printf 'BUILD=%q\n' "$BUILD"
-    printf 'BASE_SHA=%q\n' "$BASE_SHA"
-    printf 'ORIGIN_SHA=%q\n' "$ORIGIN_SHA"
-    printf 'HEAD_BEFORE=%q\n' "$HEAD_BEFORE"
-    printf 'UNPUSHED_COUNT=%q\n' "$UNPUSHED_COUNT"
-    printf 'BEHIND_COUNT=%q\n' "$BEHIND_COUNT"
-    printf 'DIRTY_COUNT=%q\n' "$DIRTY_COUNT"
-    printf 'PENDING_STAGE=%q\n' "$PENDING_STAGE"
-    printf 'ROUND=%q\n' "$ROUND"
-    printf 'APPLY_SESSION=%q\n' "${APPLY_SESSION:-}"
-    printf 'RELEASE_SESSION=%q\n' "${RELEASE_SESSION:-}"
-    printf 'RELEASE_RUNNER=%q\n' "${RELEASE_RUNNER:-}"
-  } >"$RUN_DIR/state.env"
+  local k
+  for k in VERSION BUILD BASE_SHA ORIGIN_SHA HEAD_BEFORE UNPUSHED_COUNT BEHIND_COUNT DIRTY_COUNT \
+    PENDING_STAGE ROUND APPLY_SESSION RELEASE_SESSION RELEASE_RUNNER; do
+    printf '%s=%q\n' "$k" "${!k:-}"
+  done >"$RUN_DIR/state.env"
 }
 
 # {{KEY}} -> value of P_KEY from the environment, so paths and answers substitute safely.
@@ -193,20 +191,22 @@ run_review() {
   local prompt start
   prompt="$(render "$PROMPTS_DIR/review.md")"
   printf '%s\n' "$prompt" >"$RUN_DIR/review.prompt.md"
-  if [ "$DRY_RUN" = 1 ]; then log "(dry-run) agy --model \"$AGY_MODEL\" -p <review.prompt.md>"; return 0; fi
-  log "Stage 1 - package review (agy, $AGY_MODEL, timeout ${AGY_TIMEOUT}s)"
+  if [ "$DRY_RUN" = 1 ]; then log "(dry-run) codex exec --model $REVIEW_MODEL ($REVIEW_EFFORT) <review.prompt.md>"; return 0; fi
+  log "Stage 1 - package review (codex, $REVIEW_MODEL, $REVIEW_EFFORT, timeout ${REVIEW_TIMEOUT}s)"
   node "$FINGERPRINT" snapshot "$REPO" "$RUN_DIR/fingerprint-before-review.json"
   start=$(date +%s); : >"$RUN_DIR/review.log"
-  ( cd "$REPO" && export GENERAL_RELEASE_STAGE=review && with_timeout "$AGY_TIMEOUT" "${AGY_WATCHED[@]}" --log "$RUN_DIR/review.log" -- \
-      agy --dangerously-skip-permissions --model "$AGY_MODEL" -p "$prompt" </dev/null ) >>"$RUN_DIR/review.log" 2>&1
+  ( cd "$REPO" && export GENERAL_RELEASE_STAGE=review && with_timeout "$REVIEW_TIMEOUT" \
+      codex exec --dangerously-bypass-approvals-and-sandbox --model "$REVIEW_MODEL" \
+        --config "model_reasoning_effort=\"$REVIEW_EFFORT\"" --config "project_doc_max_bytes=$CODEX_DOC_BYTES" \
+        -C "$REPO" -o "$RUN_DIR/review.last.md" "$prompt" </dev/null ) >>"$RUN_DIR/review.log" 2>&1
   STAGE_RC=$?
-  [ "$STAGE_RC" != 124 ] || log "Review timed out after ${AGY_TIMEOUT}s."
-  # The agent may print the report without writing the file.
-  if [ ! -s "$RUN_DIR/review.md" ] && grep -aq 'RESULT:' "$RUN_DIR/review.log"; then
-    cp "$RUN_DIR/review.log" "$RUN_DIR/review.md"
+  [ "$STAGE_RC" != 124 ] || log "Review timed out after ${REVIEW_TIMEOUT}s."
+  # Promote the final printed message only after a clean exit when review.md was not written.
+  if [ "$STAGE_RC" = 0 ] && [ ! -s "$RUN_DIR/review.md" ] && valid_review_result "$RUN_DIR/review.last.md"; then
+    cp "$RUN_DIR/review.last.md" "$RUN_DIR/review.md"
   fi
   {
-    echo "### Review (agy)"
+    echo "### Review (codex $REVIEW_MODEL, $REVIEW_EFFORT)"
     echo "- Exit code: $STAGE_RC, duration: $(minutes_since "$start") min"
     echo "- Result: $(result_line "$RUN_DIR/review.md" "$RUN_DIR/review.log" || true)"
     echo "- Report: review.md; log: review.log"
@@ -214,7 +214,7 @@ run_review() {
     node "$FINGERPRINT" diff "$REPO" "$RUN_DIR/fingerprint-before-review.json"
     echo
   } >>"$SUMMARY"
-  [ -s "$RUN_DIR/review.md" ]
+  [ "$STAGE_RC" = 0 ] && [ -s "$RUN_DIR/review.md" ] && valid_review_result "$RUN_DIR/review.md"
 }
 
 # agy prints one JSON object: its response from $1 goes to $2, the conversation id to stdout.
@@ -340,7 +340,7 @@ validate_version() {
 # ---------- preparation ----------
 [ -f "$FINGERPRINT" ] || fail "Missing $FINGERPRINT (shared with research-execute)."
 if [ "$DRY_RUN" = 0 ]; then
-  command -v agy >/dev/null || fail "Missing command: agy"
+  for cmd in agy codex; do command -v "$cmd" >/dev/null || fail "Missing command: $cmd"; done
   [ "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)" = main ] || fail "The main checkout is not on main; branches are never switched (AGENTS.md, rule 3)."
   [ "$MODE" = resume ] || check_single_tree
   mkdir -p "$STATE_ROOT/runs"
@@ -385,14 +385,14 @@ if [ "$MODE" = new ]; then
     echo "- origin/main commits missing locally: $BEHIND_COUNT (origin-ahead-commits.txt) - merged into main during the release"
     if [ "$RELEASE_AGENT" = orchestrator ]; then release_desc="orchestrator"
     else release_desc="agy $(neon_model "$RELEASE_EFFORT")"; fi
-    echo "- Models: review agy $AGY_MODEL; apply agy $(neon_model "$APPLY_EFFORT"); release $release_desc"
+    echo "- Models: review codex $REVIEW_MODEL ($REVIEW_EFFORT); apply agy $(neon_model "$APPLY_EFFORT"); release $release_desc"
     echo
   } >"$SUMMARY"
   log "Run: $RUN_DIR"
 
   PENDING_STAGE=review
   if ! run_review; then
-    [ "$DRY_RUN" = 1 ] || { save_state; summary_tail; log "The review produced no report. Log: $RUN_DIR/review.log"; exit 1; }
+    [ "$DRY_RUN" = 1 ] || { save_state; summary_tail; log "The review did not finish cleanly (exit $STAGE_RC). Report: $RUN_DIR/review.md; log: $RUN_DIR/review.log"; exit 1; }
   fi
   CUR_STAGE=apply
   run_agent apply "$APPLY_EFFORT" APPLY_SESSION

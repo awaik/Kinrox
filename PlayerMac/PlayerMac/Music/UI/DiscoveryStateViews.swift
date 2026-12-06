@@ -101,7 +101,7 @@ struct DiscoveryMixesStrip: View {
                     MusicIcon(name: "MusicPlay", size: 9).foregroundStyle(Palette.flame)
                         .frame(width: 20, height: 20).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .disabled(tracks.isEmpty || !model.canPlayLibrary)
                 .accessibilityLabel(L10n.format("Play %@", mix.title))
                 Button {
@@ -111,7 +111,7 @@ struct DiscoveryMixesStrip: View {
                         .foregroundStyle(Palette.flame)
                         .frame(width: 20, height: 20).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .disabled(tracks.isEmpty)
                 .help(L10n.text("Add to queue"))
             }
@@ -135,7 +135,7 @@ struct DiscoveryUndoToast: View {
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
             Button(L10n.text("Undo"), action: undo)
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Palette.flame)
         }

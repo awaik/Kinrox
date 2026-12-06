@@ -1,7 +1,7 @@
 """Exercise the release runner's state transitions without live agents, signing, or publication.
 
 Each test builds a throwaway Git repository (with a bare origin) inside the ignored scratch
-directory, copies the runner into it, and puts fake `agy`, `gh`, and build tools first on
+directory, copies the runner into it, and puts fake `codex`, `agy`, `gh`, and build tools first on
 PATH. The Kinrox checkout itself is never touched. Fixtures stay in the scratch directory for
 inspection.
 """
@@ -15,7 +15,28 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 ARTIFACTS = PROJECT / '.tmp/scratch/general-release/validation'
 
-# The fake agy answers the review in text and the apply and release stages with one JSON object
+# The fake codex reviews: it records the model and effort and writes the last message to `-o`.
+CODEX = '''#!/usr/bin/env python3
+import os, sys
+from pathlib import Path
+args = sys.argv[1:]
+effort = next(a.split('=', 1)[1].strip('"') for a in args if a.startswith('model_reasoning_effort='))
+with Path(os.environ['FAKE_LOG']).open('a') as log:
+    log.write('codex ' + os.environ.get('GENERAL_RELEASE_STAGE', '') + ' ' + args[args.index('--model') + 1]
+              + ' ' + effort + '\\n')
+mode = Path(os.environ['FAKE_MODE']).read_text().strip()
+out = Path(args[args.index('-o') + 1])
+review_md = out.parent / 'review.md'
+if mode == 'review-partial-fail':
+    review_md.write_text('# Partial review\\n\\n## CRITICAL\\n\\n1. Incomplete finding')
+    sys.exit(1)
+if mode == 'review-missing-result':
+    review_md.write_text('# Review without final result line\\n')
+    sys.exit(0)
+out.write_text('RESULT: CRITICAL 0 / MAJOR 0 / MINOR 0 - ready\\n')
+'''
+
+# The fake agy answers the apply and release stages with one JSON object
 # (`--output-format json`), like the real CLI.
 AGY = '''#!/usr/bin/env python3
 import json, os, subprocess, sys, time
@@ -25,9 +46,6 @@ stage = os.environ.get('GENERAL_RELEASE_STAGE', '')
 resume = '--conversation' in args
 with Path(os.environ['FAKE_LOG']).open('a') as log:
     log.write('agy ' + stage + (' resume' if resume else '') + ' ' + args[args.index('--model') + 1] + '\\n')
-if stage == 'review':
-    print('RESULT: CRITICAL 0 / MAJOR 0 / MINOR 0 - ready')
-    raise SystemExit(0)
 with (Path(os.environ['FAKE_LOG']).parent / 'agy-args.txt').open('a') as log:
     log.write(' '.join(args[:-1]) + '\\n')
 mode = Path(os.environ['FAKE_MODE']).read_text().strip()
@@ -87,11 +105,12 @@ class RunnerTests(unittest.TestCase):
             'GIT_AUTHOR_NAME': 'Test', 'GIT_AUTHOR_EMAIL': 'test@example.invalid',
             'GIT_COMMITTER_NAME': 'Test', 'GIT_COMMITTER_EMAIL': 'test@example.invalid',
         })
-        for var in ('GENERAL_RELEASE_STAGE', 'RESEARCH_EXECUTE_STAGE', 'AGY_MODEL', 'APPLE_TEAM_ID',
+        for var in ('GENERAL_RELEASE_STAGE', 'RESEARCH_EXECUTE_STAGE', 'REVIEW_MODEL', 'REVIEW_EFFORT', 'APPLE_TEAM_ID',
                     'APPLE_SIGNING_IDENTITY', 'NOTARYTOOL_PROFILE', 'RELEASE_AGENT', 'APPLY_EFFORT',
                     'RELEASE_EFFORT'):
             self.env.pop(var, None)
         write_exec(self.bin / 'agy', AGY)
+        write_exec(self.bin / 'codex', CODEX)
         write_exec(self.bin / 'gh', GH)
         for tool in ('xcodebuild', 'xcrun', 'xcodegen', 'hdiutil', 'codesign'):
             write_exec(self.bin / tool, '#!/bin/sh\nexit 0\n')
@@ -160,7 +179,8 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue((run / 'apply-1.last.md').is_file())
         self.assertEqual(self.state(run)['PENDING_STAGE'], 'control')
         self.assertEqual(self.state(run)['VERSION'], '0.5.9')
-        self.assertIn('agy review Gemini 4 Carbon (High)', self.calls())
+        self.assertIn('codex review gpt-6.2-astra high', self.calls())
+        self.assertIn('RESULT: CRITICAL 0', (run / 'review.md').read_text())
         self.assertIn('agy apply Gemini 4 Neon (High)', self.calls())
         rendered = (run / 'apply-1.prompt.md').read_text()
         self.assertIn('Kinrox Mac 0.5.9 (build 19)', rendered)
@@ -176,11 +196,12 @@ class RunnerTests(unittest.TestCase):
             self.assertIn('0.5.9', text, name)
         self.assertEqual(self.calls(), [])
 
-    def test_forbidden_agy_model_is_refused(self):
-        for model in ('Gemini 4 Argon (High)', 'Gemini 4 Carbon (Low)', 'Gemini 3.8 Flash (High)'):
-            result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run', env={'AGY_MODEL': model})
-            self.assertEqual(result.returncode, 1, model)
-            self.assertIn('Forbidden agy model', result.stderr)
+    def test_forbidden_review_model_is_refused(self):
+        for env in ({'REVIEW_MODEL': 'gpt-6-astra'}, {'REVIEW_MODEL': 'Gemini 4 Carbon (High)'},
+                    {'REVIEW_EFFORT': 'medium'}, {'REVIEW_EFFORT': 'xhigh'}):
+            result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run', env=env)
+            self.assertEqual(result.returncode, 1, env)
+            self.assertIn('Forbidden review model', result.stderr)
 
     def test_version_and_build_must_increase(self):
         for version, build, code in (('0.5.8', '19', 1), ('0.5.9', '18', 1), ('0.5.7', '19', 1),
@@ -395,6 +416,22 @@ class RunnerTests(unittest.TestCase):
             result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run', env={'RELEASE_AGENT': agent})
             self.assertEqual(result.returncode, 1)
             self.assertIn('RELEASE_AGENT', result.stderr)
+
+    def test_incomplete_review_does_not_advance_and_preserves_report(self):
+        (self.base / 'mode.txt').write_text('review-partial-fail')
+        result, run = self.new_run()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(self.state(run)['PENDING_STAGE'], 'review')
+        self.assertIn('Incomplete finding', (run / 'review.md').read_text())
+        self.assertFalse(any(call.startswith('agy ') for call in self.calls()))
+
+    def test_review_without_valid_result_line_is_rejected(self):
+        (self.base / 'mode.txt').write_text('review-missing-result')
+        result, run = self.new_run()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(self.state(run)['PENDING_STAGE'], 'review')
+        self.assertIn('Review without final result line', (run / 'review.md').read_text())
+        self.assertFalse(any(call.startswith('agy ') for call in self.calls()))
 
 
 if __name__ == '__main__':

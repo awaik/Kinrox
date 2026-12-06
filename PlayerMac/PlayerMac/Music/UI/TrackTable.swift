@@ -109,7 +109,7 @@ struct MusicTrackHeader: View {
                     .frame(maxWidth: .infinity, alignment: alignment)
                     .frame(height: 28)
                     .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
         } else {
             Text(title).lineLimit(1)
         }
@@ -169,7 +169,7 @@ struct MusicTrackRow: View {
                 } label: {
                     Image(systemName: "xmark").frame(width: 56, height: 28).contentShape(
                         Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel(L10n.text("Remove from queue"))
+                }.buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Remove from queue"))
             } else if queueID == nil, hovered, track.isPlayable != false {
                 Button {
                     model.addToQueue(track)
@@ -184,7 +184,7 @@ struct MusicTrackRow: View {
                     .frame(width: 56, height: 24)
                     .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 5))
                     .contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel(L10n.text("Add to queue"))
+                }.buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Add to queue"))
             } else {
                 Text(TimeFormat.string(track.duration)).font(KinroxFont.monoDigits(12))
                     .foregroundStyle(Palette.textTertiary).frame(

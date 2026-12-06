@@ -25,7 +25,7 @@ struct HomeSidebarView: View {
                                     session.homeSection == section ? Palette.glassStrong : .clear,
                                     in: RoundedRectangle(cornerRadius: 8))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                             .accessibilityAddTraits(
                                 session.homeSection == section ? .isSelected : [])
                         }
@@ -50,7 +50,7 @@ struct HomeSidebarView: View {
                         } label: {
                             Text(L10n.text("Folders")).overlineStyle()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                         Spacer()
                         HomePill(
                             title: L10n.text("Add"), icon: "plus", prominent: true,
@@ -68,7 +68,7 @@ struct HomeSidebarView: View {
                             .padding(8)
                             .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                     }
                 }
             }.scrollIndicators(.never)
@@ -85,7 +85,7 @@ struct HomeSidebarView: View {
                 .padding(10)
                 .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             HomePill(title: L10n.text("Open File…"), icon: "folder", action: actions.openFile)
                 .help("⌘O")
         }
@@ -123,6 +123,6 @@ struct HomePill: View {
             .overlay(Capsule().strokeBorder(Palette.hairline))
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
     }
 }

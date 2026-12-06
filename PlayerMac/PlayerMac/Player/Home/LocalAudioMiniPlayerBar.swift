@@ -84,7 +84,7 @@ struct LocalAudioMiniPlayerBar: View {
             }
             .disabled(!player.canNext).accessibilityLabel(L10n.text("Next track"))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
     }
 }
 
@@ -140,7 +140,7 @@ struct LocalAudioQueuePopover: View {
                                     Label(player.title(for: item.track), systemImage: "play.fill")
                                         .lineLimit(1)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.plainFullArea)
                                 Spacer()
                                 Menu {
                                     Button(L10n.text("Move up")) { player.move(item.id, by: -1) }

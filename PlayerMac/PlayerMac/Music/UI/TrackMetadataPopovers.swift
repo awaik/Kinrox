@@ -30,7 +30,7 @@ struct TrackArtistLink: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .disabled(track.artists.isEmpty)
         .hoverHelp(track.artistNames, active: hovered)
         .onHover { hovered = $0 }
@@ -85,7 +85,7 @@ struct TrackAlbumLink: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .disabled(track.albumID.isEmpty)
         .hoverHelp(track.albumTitle, active: hovered)
         .onHover { hovered = $0 }
@@ -226,7 +226,7 @@ struct AlbumPreviewPopover: View {
                             )
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                         .disabled(item.isPlayable == false || !model.canPlayLibrary)
                     }
                 }.padding(.horizontal, 8).padding(.bottom, 8)
@@ -244,7 +244,7 @@ struct AlbumPreviewPopover: View {
                         .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.strokeGlass))
                         .contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plainFullArea)
                 Button {
                     if let album {
                         model.playAlbum(album)
@@ -260,7 +260,7 @@ struct AlbumPreviewPopover: View {
                         .background(Palette.textPrimary, in: RoundedRectangle(cornerRadius: 8))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .disabled(!model.canPlayLibrary || tracks.isEmpty)
             }.padding(12)
         }
@@ -323,7 +323,7 @@ struct ArtistPreviewPopover: View {
                                                 active ? Palette.strokeGlass : .clear)
                                         )
                                         .contentShape(Rectangle())
-                                }.buttonStyle(.plain)
+                                }.buttonStyle(.plainFullArea)
                             }
                         }.padding(.horizontal, 12).padding(.vertical, 10)
                     }
@@ -382,7 +382,7 @@ struct ArtistPreviewPopover: View {
                                             .background(Palette.glass, in: Circle())
                                             .overlay(Circle().stroke(Palette.strokeGlass))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.plainFullArea)
                                     .disabled(!model.canPlayLibrary)
                                     Button {
                                         model.navigateToAlbum(albumID: album.id)
@@ -404,7 +404,7 @@ struct ArtistPreviewPopover: View {
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .contentShape(Rectangle())
-                                    }.buttonStyle(.plain)
+                                    }.buttonStyle(.plainFullArea)
                                 }
                                 .padding(.horizontal, 10)
                                 .frame(height: 40)
@@ -429,7 +429,7 @@ struct ArtistPreviewPopover: View {
                                     .frame(height: 28)
                                     .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.plainFullArea)
                                 .disabled(item.isPlayable == false || !model.canPlayLibrary)
                             }
                         }
@@ -448,7 +448,7 @@ struct ArtistPreviewPopover: View {
                             .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.strokeGlass))
                             .contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.plainFullArea)
                     Button {
                         if !artistTracks.isEmpty {
                             model.play(artistTracks)
@@ -464,7 +464,7 @@ struct ArtistPreviewPopover: View {
                             .background(Palette.textPrimary, in: RoundedRectangle(cornerRadius: 8))
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .disabled(
                         !model.canPlayLibrary || (artistTracks.isEmpty && artistAlbums.isEmpty))
                 }.padding(12)

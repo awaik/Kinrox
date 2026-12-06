@@ -11,20 +11,18 @@ final class RemoteLocalMusicBridge {
     var changed: (() -> Void)?
 
     private let libraryRevision: () -> UUID
-    private let isScreensaverEngaged: () -> Bool
     private var observation: UUID?
     private var lastQueue: MusicQueue
     private(set) var queueRevision = UUID()
 
     init(
         player: LocalAudioViewModel, ids: RemoteLibraryIDs, serverName: String,
-        libraryRevision: @escaping () -> UUID, isScreensaverEngaged: @escaping () -> Bool
+        libraryRevision: @escaping () -> UUID
     ) {
         self.player = player
         self.ids = ids
         self.serverName = serverName
         self.libraryRevision = libraryRevision
-        self.isScreensaverEngaged = isScreensaverEngaged
         lastQueue = player.queue
         observation = player.observePlayback { [weak self] _ in self?.update() }
     }
@@ -47,9 +45,6 @@ final class RemoteLocalMusicBridge {
         var disallowed: Set<String> = ["like", "similar"]
         if !player.canNext { disallowed.insert("skipping_next") }
         if !player.canPrevious { disallowed.insert("skipping_prev") }
-        if isScreensaverEngaged() {
-            disallowed.formUnion(["resuming", "seeking", "skipping_next", "skipping_prev"])
-        }
         return MusicState(
             track: queue.current.map { remoteTrack($0.track) },
             nextTrack: queue.upcoming.first.map { remoteTrack($0.track) },

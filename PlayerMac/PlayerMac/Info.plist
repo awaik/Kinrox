@@ -82,6 +82,8 @@
             </dict>
         </dict>
     </array>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Kinrox listens to the music it plays so screensavers can move to the beat. Audio stays on this Mac.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Kinrox accepts commands from the iPhone remote on your local network.</string>
     <key>NSBonjourServices</key>

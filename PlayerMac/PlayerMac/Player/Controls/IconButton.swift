@@ -50,10 +50,12 @@ struct PlayPauseButton: View {
     }
 }
 
-/// Press slightly compresses button for responsive feedback.
+/// Press slightly compresses button for responsive feedback. The whole label frame takes
+/// clicks (AGENTS.md Section 9, "Button hit areas").
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }

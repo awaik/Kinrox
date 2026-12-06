@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox utilise votre réseau local pour connecter la télécommande iPhone au lecteur Mac.";
+"NSAudioCaptureUsageDescription" = "Kinrox écoute la musique qu’il lit pour que les économiseurs d’écran bougent en rythme. L’audio reste sur ce Mac.";

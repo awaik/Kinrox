@@ -81,7 +81,7 @@ struct RecentSheet: View {
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .disabled(!item.available || !store.controlsEnabled || waiting)
         .opacity(item.available ? 1 : 0.4)
     }

@@ -56,7 +56,7 @@ struct DiscoveryTrackRow: View {
             Button(action: play) {
                 MusicIcon(name: "MusicPlay", size: 10).foregroundStyle(Palette.textPrimary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .disabled(!playable)
             .accessibilityLabel(L10n.format("Play %@", track.title))
         } else {
@@ -144,7 +144,7 @@ struct DiscoveryTrackRow: View {
                     .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 6))
             }
             .menuStyle(.button)
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .menuIndicator(.hidden)
             .accessibilityLabel(L10n.text("More"))
             .fixedSize()
@@ -164,7 +164,7 @@ struct DiscoveryTrackRow: View {
                 .contentShape(Rectangle())
                 .hoverHelp(label, active: showsActions)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .accessibilityLabel(label)
     }
 

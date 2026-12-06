@@ -307,7 +307,7 @@ struct RemoteLibraryRegressionTests {
         await session.playback.settle()
 
         // 5. resumeSource(.spotify) with disallowed resuming returns invalidPayload without exiting Matrix
-        #expect(model.startMatrix())
+        #expect(model.startScreensaver(.matrix))
         await session.playback.settle()
         #expect(model.screensaver == .matrix)
         session.music.receive(

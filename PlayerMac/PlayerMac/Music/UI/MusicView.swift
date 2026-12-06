@@ -9,7 +9,10 @@ struct MusicView: View {
             let compact = geometry.size.width < 1100
             VStack(spacing: 0) {
                 MusicTitleBar(session: session, model: model, width: geometry.size.width)
-                DeckView(model: model, compact: compact, width: geometry.size.width)
+                DeckView(
+                    model: model, compact: compact, width: geometry.size.width,
+                    screensaver: session.model?.screensaver ?? .off,
+                    startScreensaver: session.model == nil ? nil : { session.startScreensaver($0) })
                 HStack(spacing: 0) {
                     if !compact {
                         SourceColumn(model: model).frame(width: 268)
@@ -64,7 +67,7 @@ struct MusicTitleBar: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
-                    .buttonStyle(.plain).accessibilityLabel(L10n.text("Clear search"))
+                    .buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Clear search"))
                 } else {
                     Text("⌘F").font(.system(size: 10))
                 }
@@ -74,7 +77,7 @@ struct MusicTitleBar: View {
                 )
                 .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.strokeGlass))
-            Link(destination: spotifyURL) { SpotifyAttribution() }.buttonStyle(.plain)
+            Link(destination: spotifyURL) { SpotifyAttribution() }.buttonStyle(.plainFullArea)
             Button {
                 openSettings()
             } label: {
@@ -88,7 +91,7 @@ struct MusicTitleBar: View {
                     )
                     .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8)).frame(
                         maxWidth: 110)
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
         }.padding(.trailing, 12).frame(height: 52).background(Palette.elevated)
             .overlay {
                 AppModePicker(session: session).frame(width: PlayerRootView.modePickerWidth)
@@ -127,7 +130,7 @@ struct MusicStatusBar: View {
                 Text(message)
                 Button(L10n.text("Retry"), action: model.retry).disabled(
                     !model.canMutate
-                ).buttonStyle(.plain).foregroundStyle(
+                ).buttonStyle(.plainFullArea).foregroundStyle(
                     Palette.flame)
             } else if let liked = model.favoriteFeedbackLiked {
                 SpotifyFavoriteFeedback(liked: liked)

@@ -90,7 +90,7 @@ struct ContinueWatchingBanner: View {
                         .strokeBorder(Palette.hairline, lineWidth: 1)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .accessibilityHidden(true)
     }
 

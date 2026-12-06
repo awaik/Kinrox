@@ -163,7 +163,7 @@ struct DiscoverySectionHeader: View {
                     .foregroundStyle(Palette.flame)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
             }
         }
         .padding(.horizontal, 8)

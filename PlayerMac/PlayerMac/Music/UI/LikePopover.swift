@@ -58,7 +58,7 @@ struct LikePopover: View {
                     creatingPlaylist = true
                 } label: {
                     Label(L10n.text("New playlist…"), systemImage: "plus")
-                }.buttonStyle(.plain).foregroundStyle(Palette.flame).padding(16)
+                }.buttonStyle(.plainFullArea).foregroundStyle(Palette.flame).padding(16)
             }
             Divider()
             section(L10n.text("Follow"))

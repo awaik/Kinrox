@@ -13,6 +13,7 @@ final class MusicRemoteDemo {
     var queueRevision = UUID()
     var libraryRevision = UUID()
     var similarActive = false
+    var screensaver = Screensaver.off
     var hiddenTrackIDs: Set<String> = []
     var hiddenArtists: Set<String> = []
     init() {
@@ -53,6 +54,7 @@ final class MusicRemoteDemo {
         case .queueMove(let id, let target): queue.move(id, before: target)
         case .queueRemove(let id): queue.remove(id)
         case .setSimilar(let value): setSimilar(value)
+        case .setScreensaver(let value): screensaver = value
         case .setNotInterested(let id, let scope, let excluded):
             guard let track = catalog.tracks.first(where: { $0.id == id }) else { break }
             hide(track, scope: scope, excluded: excluded)
@@ -106,7 +108,7 @@ final class MusicRemoteDemo {
             paused: paused, volume: volume, fullscreen: false, hasMedia: queue.current != nil,
             canNext: !queue.upcoming.isEmpty || queue.repeatMode == .all,
             canPrevious: !queue.history.isEmpty,
-            screensaver: .off, source: .music,
+            screensaver: screensaver, source: .music,
             music: .init(
                 track: queue.current.map { track($0.track) },
                 nextTrack: queue.upcoming.first.map { track($0.track) },
@@ -116,7 +118,8 @@ final class MusicRemoteDemo {
                 queueCount: queue.items.count,
                 queueRevision: queueRevision, libraryRevision: libraryRevision,
                 outputName: "MacBook Pro",
-                similar: .init(active: similarActive, available: queue.current != nil)))
+                similar: .init(active: similarActive, available: queue.current != nil)),
+            screensavers: Screensaver.catalog)
     }
 }
 

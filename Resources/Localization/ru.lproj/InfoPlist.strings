@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox использует локальную сеть для подключения пульта на iPhone к плееру на Mac.";
+"NSAudioCaptureUsageDescription" = "Kinrox слушает музыку, которую воспроизводит, чтобы заставки двигались в ритм. Звук остаётся на этом Mac.";

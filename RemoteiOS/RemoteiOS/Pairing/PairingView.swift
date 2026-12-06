@@ -191,7 +191,7 @@ struct Keypad: View {
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 18))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .accessibilityLabel(label(for: key))
         } else {
             Color.clear.frame(maxWidth: .infinity).frame(height: 56)

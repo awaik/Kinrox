@@ -137,10 +137,17 @@ class RunnerTests(unittest.TestCase):
     def mode(self, value):
         (self.root / 'mode.txt').write_text(value)
 
-    def run_pipeline(self, *args, expected=0, env=None):
-        result = subprocess.run([str(self.skill / 'run.sh'), *map(str, args)],
-                                cwd=self.root, env={**self.env, **(env or {})}, text=True,
-                                capture_output=True, timeout=20)
+    def run_pipeline(self, *args, expected=0, env=None, approve_plan=True):
+        def run(argv):
+            return subprocess.run([str(self.skill / 'run.sh'), *map(str, argv)],
+                                  cwd=self.root, env={**self.env, **(env or {})}, text=True,
+                                  capture_output=True, timeout=20)
+        result = run(args)
+        # Owner decision 2026-12-06: after review the runner stops (exit 11) for the orchestrator
+        # plan check; tests of later behavior play the orchestrator and approve the plan.
+        if result.returncode == 11 and expected != 11 and approve_plan:
+            (self.latest() / 'answers.md').write_text('orchestrator: plan checked after review\n')
+            result = run(['--resume', self.latest()])
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         self.assertEqual((self.root / 'user-file.txt').read_text(), 'Pre-existing user work.\n')
         return result
@@ -151,6 +158,16 @@ class RunnerTests(unittest.TestCase):
 
     def latest(self):
         return (self.root / '.tmp/scratch/research-execute/latest').resolve()
+
+    def test_review_stops_for_plan_check_with_diff(self):
+        self.run_pipeline(self.doc, expected=11)
+        run = self.latest()
+        self.assertTrue((run / 'plan-before-review-1.md').exists())
+        self.assertTrue((run / 'plan-review-1.diff').exists())
+        self.assertIn('PENDING_STAGE=execute', (run / 'state.env').read_text())
+        self.assertNotIn('execute', ' '.join(self.calls()))
+        (run / 'answers.md').write_text('orchestrator: plan checked after review\n')
+        self.run_pipeline('--resume', run)
 
     def test_dry_run_renders_both_stages_without_agents(self):
         original = self.doc.read_bytes()
@@ -182,7 +199,7 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(args[0].startswith('agy --dangerously-skip-permissions --model Gemini 4 Neon (High)'), args)
         self.assertIn('--output-format json', args[0])
         run = self.latest()
-        self.assertIn('RESULT: DONE', (run / 'execute-1.last.md').read_text())
+        self.assertIn('RESULT: DONE', (run / 'execute-2.last.md').read_text())
         self.assertIn('implementation: agy Gemini 4 Neon (High)', (run / 'summary.md').read_text())
         self.assertIn("EXEC_SESSION=agy:fixture-conv", (run / 'state.env').read_text())
 
@@ -235,7 +252,7 @@ class RunnerTests(unittest.TestCase):
         self.mode('execute-hang')
         self.run_pipeline(self.doc, expected=12, env={'EXEC_TIMEOUT': '1'})
         self.assertEqual(self.calls(), ['review', 'execute'])
-        self.assertIn('Timed out after 1s', (self.latest() / 'execute-1.log').read_text())
+        self.assertIn('Timed out after 1s', (self.latest() / 'execute-2.log').read_text())
         for pid in map(int, (self.root / 'pids.txt').read_text().split()):
             with self.assertRaises(ProcessLookupError):
                 os.kill(pid, 0)
@@ -247,7 +264,8 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(stage=stage):
                 self.mode(f'{stage}-idle-hang')
                 self.run_pipeline(self.doc, expected=expected, env={'AGY_IDLE_STOP_SECONDS': '1'})
-                log = (self.latest() / f'{stage}-1.log').read_text()
+                # Execute runs in round 2: round 1 is the review that stopped for the plan check.
+                log = (self.latest() / f'{stage}-{1 if stage == "review" else 2}.log').read_text()
                 self.assertIn('[watchdog] agy idle for', log)
                 self.assertIn('stopped (SIGTERM)', log)
                 self.assertEqual(list((self.latest().parents[1] / 'locks').iterdir()), [])
@@ -260,7 +278,7 @@ class RunnerTests(unittest.TestCase):
         self.mode('execute-idle-active')
         self.run_pipeline(self.doc, env={'AGY_IDLE_STOP_SECONDS': '1'})
         self.assertEqual(self.calls(), ['review', 'execute'])
-        self.assertNotIn('[watchdog]', (self.latest() / 'execute-1.log').read_text())
+        self.assertNotIn('[watchdog]', (self.latest() / 'execute-2.log').read_text())
         self.assertTrue((self.doc.parent / 'DONE' / ('DONE - ' + self.doc.name)).exists())
 
     def test_owner_status_stops_then_resumes_implementation(self):

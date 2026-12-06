@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote ذاتی، غیر تجارتی استعمال کے لیے مفت ہے۔ کاروباری استعمال، فروخت اور بامعاوضہ سبسکرپشن ممنوع ہیں۔";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Mac کے لیے Kinrox، GNU GPL v3 لائسنس کے تحت اوپن سورس سافٹ ویئر ہے۔";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ اسکرین سیور %@ پر چل رہا ہے";
+"%@ screensaver. Press Escape to exit." = "%@ اسکرین سیور۔ باہر نکلنے کے لیے Escape دبائیں۔";
+"A Julia fractal in bloom." = "کھلتا ہوا جولیا فریکٹل۔";
+"A flight through a fractal nebula." = "فریکٹل سحابیے میں پرواز۔";
+"Active on Mac" = "Mac پر فعال ہے";
+"Anime code rain in 3D." = "3D میں اینیمے کوڈ کی بارش۔";
+"Aurora" = "شفق";
+"Bloom" = "شگوفہ";
+"Bubbles" = "بلبلے";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc سے باہر نکلیں۔ چلتی فلم رک جائے گی؛ موسیقی بجتی رہے گی۔";
+"Exit Screensaver" = "اسکرین سیور سے باہر نکلیں";
+"Iridescent fractal bubbles." = "قوس قزح جیسے فریکٹل بلبلے۔";
+"Kaleidoscope" = "کیلیڈوسکوپ";
+"Music keeps playing; the visuals follow it." = "موسیقی بجتی رہتی ہے؛ مناظر اس کے ساتھ چلتے ہیں۔";
+"Nebula" = "سحابیہ";
+"Neon kaleidoscope patterns." = "نیون کیلیڈوسکوپ نقوش۔";
+"Silky northern lights." = "ریشمی قطبی روشنیاں۔";
+"Start %@" = "%@ شروع کریں";
+"To move with the music, allow Kinrox to record system audio." = "موسیقی کے ساتھ حرکت کے لیے Kinrox کو سسٹم آڈیو ریکارڈ کرنے کی اجازت دیں۔";
+"Turn Off" = "بند کریں";
+"Turn Off Screensaver" = "اسکرین سیور بند کریں";
+"Update Kinrox on Mac for more screensavers." = "مزید اسکرین سیورز کے لیے Mac پر Kinrox اپ ڈیٹ کریں۔";
+"Visuals move with the music playing in Kinrox." = "مناظر Kinrox میں چلنے والی موسیقی کے ساتھ حرکت کرتے ہیں۔";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "اسکرین سیور";
 "Screensavers" = "اسکرین سیور";
 "Paused" = "موقوف";
 "On %@" = "%@ پر";
-"Matrix is running on %@" = "%@ پر Matrix چل رہا ہے";
-"Falling green code. No sound." = "گرتا ہوا سبز کوڈ۔ کوئی آواز نہیں۔";
-"Active on Mac. No sound." = "Mac پر فعال ہے۔ کوئی آواز نہیں۔";
 "Starting pauses the movie. Your position is preserved." = "شروع کرنے سے فلم رک جائے گی اور پلے بیک کی جگہ محفوظ رہے گی۔";
 "%@ · Paused at %@" = "%@ · %@ پر موقوف";
-"Turn On Matrix" = "Matrix چلائیں";
-"Turn Off Matrix" = "Matrix بند کریں";
 "On Mac: Esc exits the screensaver." = "Mac پر: Esc سے اسکرین سیور بند کریں۔";
 "The movie stays paused." = "فلم موقوف رہے گی۔";
 "Update Kinrox on Mac to use screensavers." = "اسکرین سیور استعمال کرنے کے لیے Mac پر Kinrox اپ ڈیٹ کریں۔";
@@ -279,7 +299,6 @@
 "Volume up" = "آواز بڑھائیں";
 "Esc — exit" = "Esc — باہر نکلیں";
 "Esc — exit · Movie paused" = "Esc — باہر نکلیں · فلم موقوف ہے";
-"Matrix screensaver. Press Escape to exit." = "Matrix اسکرین سیور۔ باہر نکلنے کے لیے Escape دبائیں۔";
 "The movie could not be paused. Try again." = "فلم موقوف نہیں کی جا سکی۔ دوبارہ کوشش کریں۔";
 
 /* Music mode — Figma page 08. */

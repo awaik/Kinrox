@@ -3,21 +3,25 @@ import SwiftUI
 
 struct MusicTrackDetails: View {
     let track: RemoteMusicTrack
+    var isLocal = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    SpotifyAttribution()
+                    if !isLocal { SpotifyAttribution() }
                     HStack(alignment: .firstTextBaseline) {
                         if track.explicit == true { SpotifyExplicitBadge() }
                         Text(track.title).font(.title2.bold())
                     }
                     Text(track.artists.joined(separator: ", "))
-                    SpotifyContentLink(kind: "track", id: track.id)
+                    if !isLocal { SpotifyContentLink(kind: "track", id: track.id) }
                     Text(track.album)
                     if !track.year.isEmpty { Text(track.year) }
-                    if let id = track.albumID {
+                    if let format = track.format, !format.isEmpty {
+                        Text(format).foregroundStyle(Palette.textSecondary)
+                    }
+                    if !isLocal, let id = track.albumID {
                         SpotifyContentLink(
                             kind: "album", id: id, title: L10n.text("Open album in Spotify"))
                     }

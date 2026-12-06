@@ -42,7 +42,6 @@ struct PlayerView: View {
                 content
                     .accessibilityHidden(model.trackController.presentation != nil)
             }
-            if model.screensaver == .matrix { MatrixScreensaverView(model: model) }
             if model.hasMedia, !model.isShowingHome, model.trackController.presentation != nil,
                 pairing?.prompt == nil
             {
@@ -53,16 +52,11 @@ struct PlayerView: View {
             {
                 ConnectPhoneView(remote: remote) { model.isShowingConnectPhone = false }
             }
-            if let pairing, let prompt = pairing.prompt {
-                PairingCodeView(prompt: prompt) { pairing.decline() }
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-            }
             if isDropTargeted { DropHighlight() }
         }
         .ignoresSafeArea()
         .animation(.easeOut(duration: 0.25), value: model.hasMedia)
         .animation(.easeOut(duration: 0.25), value: model.isShowingHome)
-        .animation(.spring(duration: 0.35), value: pairing?.prompt)
         .onChange(of: pairing?.prompt) { _, prompt in
             if prompt != nil { model.isShowingConnectPhone = false }
         }
@@ -143,7 +137,7 @@ struct PlayerView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.screensaver == .matrix {
+        if model.screensaver.isActive {
             EmptyView()
         } else if model.hasMedia, !model.isShowingHome {
             PlaybackOverlay(

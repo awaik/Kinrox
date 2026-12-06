@@ -55,8 +55,9 @@ struct LockScreenControlButton: View {
             }
             .frame(width: size, height: size)
             .opacity(enabled ? 1 : 0.35)
+            .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LockScreenControlButtonStyle())
         .disabled(!enabled)
         .accessibilityLabel(label)
     }
@@ -83,5 +84,14 @@ struct LockScreenControlButton: View {
         case .volumeDown: L10n.text("Volume down")
         case .volumeUp: L10n.text("Volume up")
         }
+    }
+}
+
+/// Preserves `Button(intent:)` in WidgetKit Live Activities while keeping a full circular
+/// hit target (`AGENTS.md` Section 9, rule 12).
+private struct LockScreenControlButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Circle())
     }
 }

@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "A Kinrox a helyi hálózaton kapcsolja össze az iPhone-távirányítót és a Mac-lejátszót.";
+"NSAudioCaptureUsageDescription" = "A Kinrox hallgatja az általa lejátszott zenét, hogy a képernyővédők ütemre mozogjanak. A hang ezen a Macen marad.";

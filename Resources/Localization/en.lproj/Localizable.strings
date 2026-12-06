@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Kinrox for Mac is open-source software licensed under the GNU GPL v3.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ is running on %@";
+"%@ screensaver. Press Escape to exit." = "%@ screensaver. Press Escape to exit.";
+"A Julia fractal in bloom." = "A Julia fractal in bloom.";
+"A flight through a fractal nebula." = "A flight through a fractal nebula.";
+"Active on Mac" = "Active on Mac";
+"Anime code rain in 3D." = "Anime code rain in 3D.";
+"Aurora" = "Aurora";
+"Bloom" = "Bloom";
+"Bubbles" = "Bubbles";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc exits. A playing movie pauses; music keeps playing.";
+"Exit Screensaver" = "Exit Screensaver";
+"Iridescent fractal bubbles." = "Iridescent fractal bubbles.";
+"Kaleidoscope" = "Kaleidoscope";
+"Music keeps playing; the visuals follow it." = "Music keeps playing; the visuals follow it.";
+"Nebula" = "Nebula";
+"Neon kaleidoscope patterns." = "Neon kaleidoscope patterns.";
+"Silky northern lights." = "Silky northern lights.";
+"Start %@" = "Start %@";
+"To move with the music, allow Kinrox to record system audio." = "To move with the music, allow Kinrox to record system audio.";
+"Turn Off" = "Turn Off";
+"Turn Off Screensaver" = "Turn Off Screensaver";
+"Update Kinrox on Mac for more screensavers." = "Update Kinrox on Mac for more screensavers.";
+"Visuals move with the music playing in Kinrox." = "Visuals move with the music playing in Kinrox.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Screensaver";
 "Screensavers" = "Screensavers";
 "Paused" = "Paused";
 "On %@" = "On %@";
-"Matrix is running on %@" = "Matrix is running on %@";
-"Falling green code. No sound." = "Falling green code. No sound.";
-"Active on Mac. No sound." = "Active on Mac. No sound.";
 "Starting pauses the movie. Your position is preserved." = "Starting pauses the movie. Your position is preserved.";
 "%@ · Paused at %@" = "%@ · Paused at %@";
-"Turn On Matrix" = "Turn On Matrix";
-"Turn Off Matrix" = "Turn Off Matrix";
 "On Mac: Esc exits the screensaver." = "On Mac: Esc exits the screensaver.";
 "The movie stays paused." = "The movie stays paused.";
 "Update Kinrox on Mac to use screensavers." = "Update Kinrox on Mac to use screensavers.";
@@ -279,7 +299,6 @@
 "Volume up" = "Volume up";
 "Esc — exit" = "Esc — exit";
 "Esc — exit · Movie paused" = "Esc — exit · Movie paused";
-"Matrix screensaver. Press Escape to exit." = "Matrix screensaver. Press Escape to exit.";
 "The movie could not be paused. Try again." = "The movie could not be paused. Try again.";
 
 /* Music mode — Figma page 08. */

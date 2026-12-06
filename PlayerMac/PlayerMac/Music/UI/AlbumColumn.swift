@@ -21,7 +21,7 @@ struct AlbumColumn: View {
                                 ? L10n.text("By artist") : L10n.text("By title"))
                         Image(systemName: "chevron.down").font(.system(size: 8))
                     }
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plainFullArea)
             }.font(.system(size: 11)).foregroundStyle(Palette.textTertiary).padding(18)
             ScrollView {
                 LazyVStack(spacing: 2) {
@@ -39,7 +39,7 @@ struct AlbumColumn: View {
                                 .background(
                                     model.selection.albumID == nil ? Palette.glassStrong : .clear,
                                     in: RoundedRectangle(cornerRadius: 6))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.plainFullArea)
                     }
                     ForEach(model.sortedAlbums) { album in albumRow(album) }
                 }.padding(.horizontal, 8)
@@ -59,7 +59,7 @@ struct AlbumColumn: View {
                     .foregroundStyle(current && !model.paused ? Palette.base : Palette.textPrimary)
                     .background(current && !model.paused ? Palette.ember : .clear, in: Circle())
                     .overlay(Circle().stroke(Palette.strokeGlass))
-            }.buttonStyle(.plain).disabled(
+            }.buttonStyle(.plainFullArea).disabled(
                 !model.allows(current && !model.paused ? "pausing" : "interrupting_playback")
             ).accessibilityLabel(L10n.format("Play album: %@", album.title))
             Button {
@@ -73,7 +73,7 @@ struct AlbumColumn: View {
                         .foregroundStyle(Palette.textSecondary)
                 }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: 52).contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
             Text(album.totalTrackCount.formatted()).font(KinroxFont.monoDigits(11)).foregroundStyle(
                 Palette.textTertiary)
             MusicHeart(liked: model.library.savedAlbumIDs.contains(album.id), title: album.title) {

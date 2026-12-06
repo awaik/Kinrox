@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote este gratuit pentru uz personal, necomercial. Utilizarea în afaceri, vânzarea și abonamentele contra cost sunt interzise.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Kinrox pentru Mac este software cu sursă deschisă sub licența GNU GPL v3.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ rulează pe %@";
+"%@ screensaver. Press Escape to exit." = "Economizor de ecran %@. Apasă Escape pentru a ieși.";
+"A Julia fractal in bloom." = "Un fractal Julia în floare.";
+"A flight through a fractal nebula." = "Un zbor printr-o nebuloasă fractală.";
+"Active on Mac" = "Activ pe Mac";
+"Anime code rain in 3D." = "Ploaie de cod anime în 3D.";
+"Aurora" = "Auroră";
+"Bloom" = "Înflorire";
+"Bubbles" = "Bule";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc pentru ieșire. Filmul redat se pune pe pauză; muzica continuă.";
+"Exit Screensaver" = "Ieși din economizorul de ecran";
+"Iridescent fractal bubbles." = "Bule fractale irizate.";
+"Kaleidoscope" = "Caleidoscop";
+"Music keeps playing; the visuals follow it." = "Muzica rulează în continuare; imaginile o urmează.";
+"Nebula" = "Nebuloasă";
+"Neon kaleidoscope patterns." = "Modele de caleidoscop neon.";
+"Silky northern lights." = "Auroră boreală mătăsoasă.";
+"Start %@" = "Pornește %@";
+"To move with the music, allow Kinrox to record system audio." = "Ca imaginile să urmeze muzica, permite-i lui Kinrox să înregistreze sunetul sistemului.";
+"Turn Off" = "Oprește";
+"Turn Off Screensaver" = "Oprește economizorul de ecran";
+"Update Kinrox on Mac for more screensavers." = "Actualizează Kinrox pe Mac pentru mai multe economizoare de ecran.";
+"Visuals move with the music playing in Kinrox." = "Imagini care urmează muzica redată în Kinrox.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Economizor de ecran";
 "Screensavers" = "Economizoare de ecran";
 "Paused" = "În pauză";
 "On %@" = "Pe %@";
-"Matrix is running on %@" = "Matrix rulează pe %@";
-"Falling green code. No sound." = "Cod verde în cădere. Fără sunet.";
-"Active on Mac. No sound." = "Activ pe Mac. Fără sunet.";
 "Starting pauses the movie. Your position is preserved." = "Pornirea pune filmul în pauză. Poziția de redare se păstrează.";
 "%@ · Paused at %@" = "%@ · În pauză la %@";
-"Turn On Matrix" = "Pornește Matrix";
-"Turn Off Matrix" = "Oprește Matrix";
 "On Mac: Esc exits the screensaver." = "Pe Mac: Esc închide economizorul de ecran.";
 "The movie stays paused." = "Filmul rămâne în pauză.";
 "Update Kinrox on Mac to use screensavers." = "Actualizează Kinrox pe Mac pentru a folosi economizoare de ecran.";
@@ -279,7 +299,6 @@
 "Volume up" = "Mărește volumul";
 "Esc — exit" = "Esc — ieșire";
 "Esc — exit · Movie paused" = "Esc — ieșire · Film în pauză";
-"Matrix screensaver. Press Escape to exit." = "Economizor de ecran Matrix. Apasă Escape pentru a ieși.";
 "The movie could not be paused. Try again." = "Filmul nu a putut fi pus în pauză. Încearcă din nou.";
 
 /* Music mode — Figma page 08. */

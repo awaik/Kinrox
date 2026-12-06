@@ -18,7 +18,7 @@ extension RemoteAppModel {
             title: track?.title ?? state.title,
             subtitle: track.map { $0.artists.joined(separator: ", ") } ?? L10n.text("Video"),
             macName: mac,
-            paused: state.paused || state.screensaver == .matrix,
+            paused: state.paused || (track == nil && state.screensaver?.isActive == true),
             position: position,
             duration: state.duration,
             anchor: Date(),

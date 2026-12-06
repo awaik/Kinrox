@@ -1,4 +1,5 @@
 import AppKit
+import RemoteProtocol
 import SwiftUI
 
 /// Application menu. Unmodified keys (space, arrows, F) operate through menu items,
@@ -51,11 +52,13 @@ struct PlayerCommands: Commands {
             }
         }
         CommandMenu(L10n.text("Screensaver")) {
-            Button("Matrix") { model?.startMatrix() }
-                .disabled(
-                    model == nil || model?.isLoading == true || session.isOpenPanelShown
-                        || session.pairing.prompt != nil
-                        || model?.trackController.isChoosingFile == true)
+            ForEach(Screensaver.catalog, id: \.self) { kind in
+                Button(kind.title) { session.startScreensaver(kind) }
+                    .disabled(!session.canStartScreensaver || model?.screensaver == kind)
+            }
+            Divider()
+            Button(L10n.text("Exit Screensaver")) { model?.stopScreensaver() }
+                .disabled(model?.isScreensaverEngaged != true)
         }
         CommandGroup(replacing: .newItem) {
             Button(L10n.text("Open File…")) { delegate.openFile() }
@@ -109,13 +112,13 @@ struct PlayerCommands: Commands {
                 .keyboardShortcut(.upArrow, modifiers: [])
                 .disabled(
                     session.controlsMusic
-                        ? (!session.unmodifiedShortcutsAllowed || !session.music.canAdjustVolume)
+                        ? (!session.playbackShortcutsAllowed || !session.music.canAdjustVolume)
                         : !session.canControl)
             Button(L10n.text("Quieter")) { changeVolume(by: -PlayerViewModel.volumeStep) }
                 .keyboardShortcut(.downArrow, modifiers: [])
                 .disabled(
                     session.controlsMusic
-                        ? (!session.unmodifiedShortcutsAllowed || !session.music.canAdjustVolume)
+                        ? (!session.playbackShortcutsAllowed || !session.music.canAdjustVolume)
                         : !session.canControl)
             Divider()
             Button(
@@ -153,7 +156,7 @@ struct PlayerCommands: Commands {
     }
 
     private func canMoveTrack(next: Bool) -> Bool {
-        guard session.unmodifiedShortcutsAllowed else { return false }
+        guard session.playbackShortcutsAllowed else { return false }
         switch session.activeControlTarget {
         case .music: return next ? session.music.canNext : session.music.canPrevious
         case .localAudio: return next ? session.localAudio.canNext : session.localAudio.canPrevious

@@ -13,7 +13,7 @@
 >
 > These requirements supersede earlier decisions that require Spotify.app or permit an embedded web player. The historical Connect-only releases in the [release history](docs/releases/HISTORY.md) do **not** establish standalone acceptance. The default production path now uses separately downloaded Soloist; live evidence and accepted limits are in [Soloist Verification](docs/runbooks/SOLOIST-VERIFICATION.md).
 >
-> **Status:** M0–M6 complete. Current release: Mac 0.5.13 (build 23) and Kinrox Remote 0.2.3 (build 5).
+> **Status:** M0–M6 complete. Current release: Mac 0.5.14 (build 24) and Kinrox Remote 0.2.3 (build 5).
 > Milestone and release history with links to verification reports — [release history](docs/releases/HISTORY.md);
 > contributor tasks — [docs/TODO](docs/TODO/). Design: Section 3.5; landing site: Section 3.6; licensing: Section 10.
 > Open questions are compiled in Section 11. Until closed, proposals marked "proposal" are non-final.
@@ -127,7 +127,7 @@ Kinrox does not attempt to replicate IINA's feature breadth (filters, plugins, c
 | Recent Files | Up to 20 entries, stored as security-scoped bookmarks (see 3.4); synced with system menu "Open Recent" via `NSDocumentController.noteNewRecentDocumentURL(_:)` |
 | Next / Previous File | Playlist from video files in same directory, natural Finder sort order ("2" before "10"); ⌘←/⌘→ and controls bar buttons. Auto-advances to next file upon finish; on final item player remains on last frame, and "Play" restarts from beginning (owner decision 2026-10-26) |
 | System Media Keys | `MPRemoteCommandCenter` + `MPNowPlayingInfoCenter` (Section 5) |
-| Screensaver | `Screensaver → Matrix`: falling green code replaces the video after mpv confirms pause. Esc exits without resuming or leaving fullscreen. The hint appears only for the first 3 seconds; mouse movement does not restore it. Also works without media. Owner approved 2026-10-29. |
+| Screensavers | Six music-reactive Metal screensavers: Matrix (3D anime code rain) and five fractals (Aurora, Bloom, Kaleidoscope, Nebula, Bubbles). A screensaver button in the video controls, Home titlebar and music deck, and the `Screensaver` menu, open a picker with live stills; choosing one starts it. A movie pauses first and the screensaver appears after mpv confirms pause; music keeps playing and stays controllable. Visuals follow Kinrox's own audio (its process and Soloist) through a private Core Audio process tap analysed on the Mac; nothing is recorded or sent. Esc exits; the hint appears only for the first 3 seconds. Owner request 2026-12-06; Figma `361:304`; see [verification](docs/runbooks/SCREENSAVER-VERIFICATION.md). |
 | Remote Control | Protocol server (Section 6) |
 | Default Player | Settings card “Default Video Player” makes Kinrox the system-wide default for MOV, MP4, M4V, MKV, WebM, AVI and TS with `NSWorkspace.setDefaultApplication(at:toOpen:)`, only on the user's click. A system default avoids per-file “Open with” bindings, which macOS refuses for quarantined files. Owner request 2026-11-16; Figma `312:454`. |
 | Updates | Sparkle 2: a daily background check; reminder banner on the welcome screen, compact pill only on pause, "Check for Updates…" with a version badge; Sparkle's windows download, verify, and install. Owner approved 2026-10-29; see [verification](docs/runbooks/UPDATES-VERIFICATION.md). |
@@ -139,7 +139,7 @@ The Mac links to the remote's App Store page (owner request, 2026-11-11; Figma `
 a locally generated QR code and "Open in App Store" in the Connect iPhone sheet and
 Settings → Remote, and Help → "Kinrox Remote for iPhone…".
 
-Discovery of players on local network, PIN pairing, controls: pause, ±10/±30s, scrub to position, volume, next/previous file, open from recents, fullscreen, and Matrix screensaver start/stop. Detailed in Section 6.
+Discovery of players on local network, PIN pairing, controls: pause, ±10/±30s, scrub to position, volume, next/previous file, open from recents, fullscreen, and screensaver choice, start and stop. Detailed in Section 6.
 
 Lock Screen controls (owner request, 2026-11-11; Figma `212:304`): a Live Activity on
 the Lock Screen and in the Dynamic Island with volume −/+, previous/next track (music) or
@@ -205,7 +205,9 @@ Kinrox/
 │   └── Branding.xcassets         # logo and design tokens (bg/*, text/*, accent/* …) for both apps
 ├── Shared/                       # Swift files compiled into both applications
 │   ├── Design/KinroxTheme.swift  # Palette, KinroxFont, kinroxGlass — Figma tokens (3.5)
+│   ├── Design/FullAreaButtonStyle.swift # .plainFullArea: plain buttons with full-frame hit areas (9, rule 12)
 │   ├── ProjectLink.swift         # localized website, source, license, support, issues, and privacy links
+│   ├── Screensavers/             # Metal screensaver catalog, renderer, glyph atlas, motion; Shaders/ compiled at runtime
 │   └── TimeFormat.swift          # "0:42:15", "−1:15:48"
 ├── Config/
 │   ├── Shared.xcconfig           # common settings, OS deployment targets, Swift 6
@@ -235,6 +237,7 @@ Kinrox/
 │   │   │   ├── VideoLayer.swift         # CAOpenGLLayer + mpv_render_context
 │   │   │   └── VideoView.swift          # NSView layer host + NSViewRepresentable
 │   │   ├── NowPlaying/           # MPRemoteCommandCenter, MPNowPlayingInfoCenter
+│   │   ├── Screensaver/          # overlay, picker, Metal view, Core Audio process tap and spectrum analyzer
 │   │   ├── Remote/               # PairingCodeView, PairingCenter, RemoteServer, Keychain store
 │   │   ├── Library/              # RecentFilesStore, FolderPlaylist, VideoFiles
 │   │   ├── MediaLibrary/         # folder scanning, SQLite, tags, metadata, artwork
@@ -349,13 +352,14 @@ The file is the source of truth for layouts, texts in mockups, components, and t
 | [16 · Mac — Default video player](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=312-387) | Settings card “Default Video Player” in four states (not default, partial, default, failed), Settings windows before/after, behaviour notes (`312:387`) |
 | [13 · Remote — Lock Screen](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=212-304) | iPhone Lock Screen Live Activity: music and video cards, paused, sending, Mac unavailable and possibly-out-of-date states, Dynamic Island compact/minimal/expanded, Settings toggle, behaviour notes and owner decisions (±10 s, volume buttons, one-hour pause limit) (`212:304`) |
 | [12 · Remote — Similar](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=205-4347) | iPhone Similar control: Listen to similar button, looking and active states, Not interested menu, hidden-track feedback with Undo, queue in Similar mode with swipe/long-press Not interested, older-Mac update hint, behaviour notes (`205:4347`) |
+| [19 · Screensavers — Music visualizers](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=361-304) | Six music-reactive screensavers with real renders, Mac picker popover and entry points, audio-permission hint, iPhone picker (idle, switching, active under music), music-remote entry row, behaviour notes (`361:304`) |
 | [17 · Home — Media Library](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=319-304) | Mac Home, watched folders, movies and series, local music and mini-player (`319:304`) |
 | [18 · Remote — Медиатека на пульте](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=334-304) | iPhone remote media library browsing, video/music tab switcher, local music deck, details, search, offline and older-Mac states (`334:304`) |
 
 Working with the file:
 - new screens and states are designed in this file before implementation; existing pages follow `NN · <milestone> — <topic>`;
 - mockup copy in Figma is currently Russian; app source strings stay English (Section 9);
-- for the Figma MCP server: page ids `0:1`, `13:352`, `30:304`, `48:304`, `60:304`, `63:304`, `88:304`, `166:304`, `191:304`, `205:4347`, `212:304`, `229:304`, `237:304`, `312:387`, `319:304`, and `334:304`; component library in section `3:2`.
+- for the Figma MCP server: page ids `0:1`, `13:352`, `30:304`, `48:304`, `60:304`, `63:304`, `88:304`, `166:304`, `191:304`, `205:4347`, `212:304`, `229:304`, `237:304`, `312:387`, `319:304`, `334:304`, and `361:304`; component library in section `3:2`.
 
 Project information links share one destination catalog in both apps and open in
 the system browser only when activated. The license label, description and destination
@@ -538,11 +542,16 @@ Control Center "Now Playing" and keyboard media keys (⏯︎, ⏭︎, ⏮︎) co
   travel only inside the encrypted channel (6.5.1).
 
 Screensaver support is an additive v1 extension: `state.screensaver` is optional
-(`off` or `matrix`), and `setScreensaver` carries the requested value. A missing
-state field identifies an older Mac, so the new remote disables start/stop and
-offers an update explanation. Old clients ignore the additional state field.
-The Mac publishes an active screensaver only after mpv confirms the movie is paused;
-an acknowledgement alone never changes the remote's displayed state.
+(`off`, `matrix`, `aurora`, `bloom`, `kaleido`, `nebula`, `bubbles`), and `setScreensaver`
+carries the requested value. A missing state field identifies an older Mac, so the new
+remote disables start/stop and offers an update explanation. Old clients ignore the
+additional state field. A remote that sends `requestState` with the feature
+`screensavers.v2` receives every kind by name and `state.screensavers`, the catalog to
+offer (at most 16 active kinds, no duplicates); other connections see any active kind
+as `matrix` and no catalog. A Mac without the catalog offers Matrix alone.
+For a movie, the Mac publishes an active screensaver only after mpv confirms the pause;
+an acknowledgement alone never changes the remote's displayed state. Music keeps
+playing under a screensaver.
 
 Music support is also additive v1: optional `state.source` / `state.music`, eight
 music commands and paged `requestQueue` / `queue` and `requestLikeOptions` /
@@ -743,6 +752,27 @@ See [signing runbook](docs/runbooks/RUNBOOK-BUILD-AND-SIGNING.md#real-iphone) fo
     `iOS Simulator` destination, including tests. Ask the owner to connect the iPhone by
     cable, then build, install and test RemoteiOS only on that device. Mac-only checks
     (`PlayerMac` tests, Swift packages, lint, scripts) do not need the phone.
+12. **Button hit areas** (owner request, 2026-12-06): every visible part of a button must take
+    clicks and taps. A SwiftUI button with `.plain` or a custom `ButtonStyle` responds only
+    where its label draws pixels, so the inside of an SF Symbol (`sparkles.tv`, `plus.circle`),
+    the space around an icon in a fixed frame, a `Spacer`, padding, a `Color.clear` or hover-only
+    background, and a stroke-only outline ignore the pointer. Verified with real mouse events
+    (`PlayerMacTests/ButtonHitAreaTests.swift`):
+    - use `.buttonStyle(.plainFullArea)` (`Shared/Design/FullAreaButtonStyle.swift`), never
+      `.plain` or `PlainButtonStyle()`; it looks identical and adds a full-frame
+      `contentShape` inside the label. It also works when set on a container;
+    - a custom `ButtonStyle` applies `.contentShape(...)` to `configuration.label` in `makeBody`;
+    - put `frame`, `padding`, `background` and `contentShape` that make up the visible button
+      inside the label closure. The same modifiers after the button's closing brace (for
+      example `Button("Forget") { … }.padding().background(…)`) are not part of the hit area,
+      and neither is a `.contentShape` placed there;
+    - a text-only `Button("…") { … }` with `.plainFullArea` is clickable only on its text;
+      give it a label closure when it should look or act larger;
+    - test new buttons with a click outside the glyph, as `ButtonHitAreaTests` does. Guard
+      tests there reject `.plain` in app sources and custom styles without `contentShape`.
+      AppKit-backed styles (`.borderless`, `.bordered`) already use the whole frame; do not
+      click them with synthetic events in tests, since their tracking loop waits for a real
+      mouse-up and hangs the test host.
 
 ### 9.1. Shared Project Skills
 
@@ -762,7 +792,7 @@ Available project skill:
 
 - [general-release](.agents/skills/general-release/SKILL.md): orchestrates a general
   Mac release when the owner explicitly asks for one in the current conversation.
-  Agy reviews everything above `origin/main`, agy on Gemini 4 Neon applies justified findings, the
+  Codex (`gpt-6.2-astra`, high) reviews everything above `origin/main`, agy on Gemini 4 Neon applies justified findings, the
   orchestrator controls the package, then the orchestrator itself bumps the version, runs the checks,
   builds the signed and notarized DMG with `Scripts/build-release.sh`, commits, tags,
   pushes, publishes the GitHub Release, and updates the website and Sparkle appcast
@@ -770,9 +800,11 @@ Available project skill:
   before use. This document and the runbook take precedence; the iPhone Remote App
   Store release is separate.
 
-Agent models and roles (owner decisions, 2026-11-11 and 2026-11-20; Section 11):
+Agent models and roles (owner decisions, 2026-11-11, 2026-11-20 and 2026-12-06; Section 11):
 
-- Codex is not used. Review and `investigate` run on `agy --dangerously-skip-permissions
+- Codex is used only for the `general-release` review: `codex exec --model gpt-6.2-astra`
+  with `model_reasoning_effort="high"` and a 5400 s timeout (owner decision 2026-12-06).
+  Other reviews and `investigate` run on `agy --dangerously-skip-permissions
   --model "Gemini 4 Carbon (High)"` with a 5400 s timeout. Implementation and fixes run
   on agy `Gemini 4 Neon` at the effort's level: `Gemini 4 Neon (High)` by default,
   `Gemini 4 Neon (XHigh)` for complex or hard work, `Gemini 4 Neon (Medium)` for an
@@ -861,8 +893,8 @@ separate; see [AppStore/LICENSE-ROLLOUT.md](AppStore/LICENSE-ROLLOUT.md).
 ### Owner Decisions
 - Update distribution mechanism — decided 2026-10-29: Sparkle 2 (Option A). EdDSA signing key created by the owner on 2026-10-29 ([runbook](docs/runbooks/RUNBOOK-RELEASE.md#update-signing-key)); first shipped in Mac 0.3.0 on 2026-10-30.
 - Target architectures: Apple Silicon (arm64) primary; Intel x86_64 deferred.
-- Agent models — decided 2026-11-11, updated 2026-11-20: reviews and `investigate` use Gemini 4 Carbon (High) (`agy --model "Gemini 4 Carbon (High)"`); implementation and fixes use Gemini 4 Neon (see the agy decision below); Gemini 4 Argon and Gemini 3.8 Flash are not used in agent loops, and the runners refuse them. The agy review timeout is 5400 s. Product, image-generation, Claude and OpenAI models are unaffected.
-- Implementation agent — decided 2026-11-20 (replaces the 2026-11-12/2026-11-18 Codex token economy): Codex is no longer used. `research-execute` implementation and `general-release` apply run on agy `Gemini 4 Neon` at the effort's level: `Gemini 4 Neon (High)` by default; `Gemini 4 Neon (XHigh)` (former `gpt-6.2-astra`) for complex architectural, concurrency, C-API, or protocol work, hard tasks, or a bug without an evident cause; an agent release (`RELEASE_AGENT=agy`, owner's request only) uses `Gemini 4 Neon (Medium)`. Neon has no `max`/`ultra` level. The orchestrator performs the release stage and all performance measurements itself; agy loads this document through `GEMINI.md`, so prompts never ask it to re-read it; milestone and release history lives in `docs/releases/HISTORY.md`; agents check with targeted tests while iterating and run full suites once.
+- Agent models — decided 2026-11-11, updated 2026-11-20 and 2026-12-06: the `general-release` review uses Codex `gpt-6.2-astra` with high reasoning effort, and the runner refuses any other model or effort; other reviews and `investigate` use Gemini 4 Carbon (High) (`agy --model "Gemini 4 Carbon (High)"`); implementation and fixes use Gemini 4 Neon (see the agy decision below); Gemini 4 Argon and Gemini 3.8 Flash are not used in agent loops, and the runners refuse them. The agy review timeout is 5400 s. Product, image-generation, Claude and OpenAI models are unaffected.
+- Implementation agent — decided 2026-11-20 (replaces the 2026-11-12/2026-11-18 Codex token economy): Codex is not used for implementation; since 2026-12-06 it runs only the `general-release` review. `research-execute` implementation and `general-release` apply run on agy `Gemini 4 Neon` at the effort's level: `Gemini 4 Neon (High)` by default; `Gemini 4 Neon (XHigh)` (former `gpt-6.2-astra`) for complex architectural, concurrency, C-API, or protocol work, hard tasks, or a bug without an evident cause; an agent release (`RELEASE_AGENT=agy`, owner's request only) uses `Gemini 4 Neon (Medium)`. Neon has no `max`/`ultra` level. The orchestrator performs the release stage and all performance measurements itself; agy loads this document through `GEMINI.md`, so prompts never ask it to re-read it; milestone and release history lives in `docs/releases/HISTORY.md`; agents check with targeted tests while iterating and run full suites once.
 - Bug without an evident cause — decided 2026-11-11, updated 2026-11-20: alongside the agy fix on `Gemini 4 Neon (XHigh)`, the orchestrator launches the read-only `investigate` role (agy, Gemini 4 Carbon (High), 5400 s) from `.agents/templates/investigate.md`; see Section 9.1.
 
 ### Technical Risks

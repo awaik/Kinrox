@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote gratis untuk penggunaan pribadi dan nonkomersial. Penggunaan bisnis, penjualan, dan langganan berbayar dilarang.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Kinrox untuk Mac adalah perangkat lunak sumber terbuka dengan lisensi GNU GPL v3.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ berjalan di %@";
+"%@ screensaver. Press Escape to exit." = "Screensaver %@. Tekan Escape untuk keluar.";
+"A Julia fractal in bloom." = "Fraktal Julia yang sedang mekar.";
+"A flight through a fractal nebula." = "Terbang menembus nebula fraktal.";
+"Active on Mac" = "Aktif di Mac";
+"Anime code rain in 3D." = "Hujan kode anime dalam 3D.";
+"Aurora" = "Aurora";
+"Bloom" = "Mekar";
+"Bubbles" = "Gelembung";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc untuk keluar. Film yang diputar dijeda; musik tetap diputar.";
+"Exit Screensaver" = "Keluar dari Screensaver";
+"Iridescent fractal bubbles." = "Gelembung fraktal berkilau pelangi.";
+"Kaleidoscope" = "Kaleidoskop";
+"Music keeps playing; the visuals follow it." = "Musik tetap diputar; visual mengikutinya.";
+"Nebula" = "Nebula";
+"Neon kaleidoscope patterns." = "Pola kaleidoskop neon.";
+"Silky northern lights." = "Aurora utara selembut sutra.";
+"Start %@" = "Mulai %@";
+"To move with the music, allow Kinrox to record system audio." = "Agar visual bergerak mengikuti musik, izinkan Kinrox merekam audio sistem.";
+"Turn Off" = "Matikan";
+"Turn Off Screensaver" = "Matikan Screensaver";
+"Update Kinrox on Mac for more screensavers." = "Perbarui Kinrox di Mac untuk screensaver lainnya.";
+"Visuals move with the music playing in Kinrox." = "Visual bergerak mengikuti musik yang diputar di Kinrox.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Screensaver";
 "Screensavers" = "Screensaver";
 "Paused" = "Dijeda";
 "On %@" = "Di %@";
-"Matrix is running on %@" = "Matrix berjalan di %@";
-"Falling green code. No sound." = "Kode hijau berjatuhan. Tanpa suara.";
-"Active on Mac. No sound." = "Aktif di Mac. Tanpa suara.";
 "Starting pauses the movie. Your position is preserved." = "Saat dimulai, film dijeda. Posisi pemutaran tetap tersimpan.";
 "%@ · Paused at %@" = "%@ · Dijeda pada %@";
-"Turn On Matrix" = "Nyalakan Matrix";
-"Turn Off Matrix" = "Matikan Matrix";
 "On Mac: Esc exits the screensaver." = "Di Mac: Esc menutup screensaver.";
 "The movie stays paused." = "Film tetap dijeda.";
 "Update Kinrox on Mac to use screensavers." = "Perbarui Kinrox di Mac untuk menggunakan screensaver.";
@@ -279,7 +299,6 @@
 "Volume up" = "Besarkan volume";
 "Esc — exit" = "Esc — keluar";
 "Esc — exit · Movie paused" = "Esc — keluar · Film dijeda";
-"Matrix screensaver. Press Escape to exit." = "Screensaver Matrix. Tekan Escape untuk keluar.";
 "The movie could not be paused. Try again." = "Film tidak dapat dijeda. Coba lagi.";
 
 /* Music mode — Figma page 08. */

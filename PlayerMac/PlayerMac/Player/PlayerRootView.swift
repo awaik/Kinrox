@@ -66,7 +66,15 @@ struct PlayerRootView: View {
                 .allowsHitTesting(session.mode == .video).accessibilityHidden(
                     session.mode != .video)
             if session.mode == .music { MusicView(session: session, model: session.music) }
+            if video.model.screensaver.isActive {
+                ScreensaverOverlayView(model: video.model, audio: session.screensaverAudio)
+            }
+            if let pairing = video.pairing, let prompt = pairing.prompt {
+                PairingCodeView(prompt: prompt) { pairing.decline() }
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
         }.ignoresSafeArea().preferredColorScheme(.dark)
+            .animation(.spring(duration: 0.35), value: video.pairing?.prompt)
             .onChange(of: session.mode, initial: true) { _, mode in modeChanged(mode) }
             .onChange(of: session.isOnHome) { _, home in
                 if !home { session.leaveHomeSearch() }
@@ -100,7 +108,8 @@ struct AppModePicker: View {
             .background(
                 session.mode == mode ? Palette.glassStrong : .clear,
                 in: RoundedRectangle(cornerRadius: 6))
-        }.buttonStyle(.plain).accessibilityAddTraits(session.mode == mode ? .isSelected : [])
+        }.buttonStyle(.plainFullArea).accessibilityAddTraits(
+            session.mode == mode ? .isSelected : [])
     }
 }
 
@@ -121,7 +130,7 @@ struct TitlebarVideoNavButton: View {
                     returnPill(text: nil)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .help(fullTitle)
             .accessibilityLabel(fullTitle)
             .accessibilityIdentifier("titlebar-return-video-button")
@@ -137,7 +146,7 @@ struct TitlebarVideoNavButton: View {
                     homePill(text: nil)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .help(fullTitle)
             .accessibilityLabel(fullTitle)
             .accessibilityIdentifier("titlebar-video-home-button")

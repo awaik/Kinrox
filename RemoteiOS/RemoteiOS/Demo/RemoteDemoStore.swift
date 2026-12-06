@@ -139,7 +139,7 @@ final class RemoteDemoStore {
     func setScreensaver(_ value: Screensaver) {
         mutate {
             $0.screensaver = value
-            if value == .matrix { $0.paused = true }
+            if value.isActive { $0.paused = true }
         }
     }
 

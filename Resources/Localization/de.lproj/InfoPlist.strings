@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox verbindet iPhone-Fernbedienung und Mac-Player über dein lokales Netzwerk.";
+"NSAudioCaptureUsageDescription" = "Kinrox hört die Musik, die es abspielt, damit sich Bildschirmschoner im Takt bewegen. Der Ton bleibt auf diesem Mac.";

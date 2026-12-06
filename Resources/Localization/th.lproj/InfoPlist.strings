@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox ใช้เครือข่ายเฉพาะที่เพื่อเชื่อมต่อรีโมท iPhone กับเครื่องเล่น Mac";
+"NSAudioCaptureUsageDescription" = "Kinrox ฟังเพลงที่กำลังเล่นเพื่อให้โปรแกรมรักษาหน้าจอเคลื่อนไหวตามจังหวะ เสียงจะอยู่บน Mac เครื่องนี้เท่านั้น";

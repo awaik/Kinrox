@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox 使用區域網路連接 iPhone 遙控器與 Mac 播放器。";
+"NSAudioCaptureUsageDescription" = "Kinrox 會聆聽其播放的音樂，讓螢幕保護程式隨節拍律動。音訊會保留在這台 Mac 上。";

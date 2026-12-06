@@ -130,7 +130,7 @@ struct LocalAudioPlaybackTests {
         await model.shutdown()
     }
 
-    @Test func matrixBlocksLocalTransportAndOpeningAnotherFileExitsIt() async throws {
+    @Test func screensaverKeepsLocalMusicPlayingAndControllable() async throws {
         let root = try directory()
         defer { try? FileManager.default.removeItem(at: root) }
         let recents = RecentFilesStore(fileURL: root.appendingPathComponent("recents.json"))
@@ -144,37 +144,99 @@ struct LocalAudioPlaybackTests {
         server.connect(to: model)
         server.connectLocalAudio(player) { session.playback.activeSource == .localAudio }
 
-        #expect(model.startMatrix())
+        #expect(model.startScreensaver(.aurora))
+        #expect(model.screensaver == .aurora)
+        // Opening music from the remote keeps the screensaver, which follows the music.
         #expect(player.play([track("First", in: root), track("Second", in: root)]))
         await session.playback.settle()
-        #expect(model.screensaver == .off)
+        #expect(model.screensaver == .aurora)
         #expect(!player.paused)
-        #expect(model.startMatrix())
-        #expect(model.isStartingScreensaver)
-        #expect(server.execute(.setPaused(paused: false)) == .internal)
-        let started = await withCheckedContinuation { continuation in
-            model.startMatrix { continuation.resume(returning: $0) }
+        // Switching screensavers is immediate and leaves the music alone.
+        let switched = await withCheckedContinuation { continuation in
+            model.startScreensaver(.matrix) { continuation.resume(returning: $0) }
         }
-        #expect(started)
+        #expect(switched)
         #expect(model.screensaver == .matrix)
-        #expect(player.paused)
-        #expect(server.execute(.togglePause) == .internal)
-        #expect(server.execute(.seekAbsolute(seconds: 12)) == .internal)
-        #expect(server.execute(.next) != nil)
-        #expect(!player.performNowPlaying(.play, position: nil))
-        #expect(!player.performNowPlaying(.nextTrack, position: nil))
+        #expect(!player.paused)
+        // Transport stays available while the screensaver runs.
         #expect(server.execute(.setPaused(paused: true)) == nil)
-        #expect(server.execute(.setVolume(volume: 0)) == nil)
         await session.playback.settle()
-        #expect(model.screensaver == .matrix)
-        #expect(player.paused)
-        #expect(player.currentTrack?.title == "First")
-        #expect(player.position == 0)
-        model.stopScreensaver()
         #expect(player.paused)
         #expect(player.performNowPlaying(.play, position: nil))
         await session.playback.settle()
         #expect(!player.paused)
+        #expect(server.execute(.next) == nil)
+        await session.playback.settle()
+        #expect(player.currentTrack?.title == "Second")
+        #expect(model.screensaver == .matrix)
+        model.stopScreensaver()
+        #expect(!player.paused)
+        await session.playback.close()
+        await model.shutdown()
+    }
+
+    @Test
+    func screensaverKeepsMusicShortcutsAndHomeStateWhileBlockingMovieShortcuts() async throws {
+        let root = try directory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let recents = RecentFilesStore(fileURL: root.appendingPathComponent("recents.json"))
+        let session = PlayerSession(
+            recents: recents, demoMusic: true, initialLocalAudioVolume: 0,
+            localAudioEngineFactory: { _ in FakeLocalAudioEngine() })
+        let engine = FakePlayerEngine()
+        let model = PlayerViewModel(engine: engine, recents: recents)
+        session.model = model
+
+        // Load a movie, return to Home, and start local music from Home.
+        #expect(model.open(url: root.appendingPathComponent("Movie.mkv")))
+        await session.playback.settle()
+        model.receive(.loaded)
+        model.receive(.property(.paused, .flag(true)))
+        #expect(model.showHome())
+        #expect(model.isShowingHome)
+        #expect(session.localAudio.play([track("First", in: root), track("Second", in: root)]))
+        await session.playback.settle()
+
+        // Starting the screensaver from Home keeps Home state and routes shortcuts to local audio.
+        #expect(session.startScreensaver(.aurora))
+        #expect(model.screensaver == .aurora)
+        #expect(model.isShowingHome)
+        #expect(session.activeControlTarget == .localAudio)
+        #expect(session.playbackShortcutsAllowed)
+        #expect(session.canControl)
+        #expect(!session.unmodifiedShortcutsAllowed)
+        #expect(!session.videoNavigationAllowed)
+
+        // Exiting the screensaver returns to Home rather than jumping into the paused movie.
+        #expect(model.stopScreensaver())
+        #expect(model.isShowingHome)
+
+        // In Spotify mode, playback shortcuts stay enabled under a screensaver.
+        session.mode = .music
+        session.music.connect(engine: FakeMusicEngine())
+        session.music.play(session.music.catalog.tracks)
+        await session.playback.settle()
+        #expect(session.startScreensaver(.bloom))
+        #expect(session.activeControlTarget == .music)
+        #expect(session.playbackShortcutsAllowed)
+        #expect(session.canControl)
+        #expect(model.stopScreensaver())
+
+        // Watching a movie (not on Home, no active music) blocks video shortcuts under a screensaver.
+        session.mode = .video
+        #expect(model.returnToVideo())
+        #expect(!model.isShowingHome)
+        #expect(model.setPaused(false))
+        await session.playback.settle()
+        model.receive(.property(.paused, .flag(false)))
+        #expect(session.startScreensaver(.matrix))
+        model.receive(.property(.paused, .flag(true)))
+        #expect(model.screensaver == .matrix)
+        #expect(session.activeControlTarget == .video)
+        #expect(!session.playbackShortcutsAllowed)
+        #expect(!session.canControl)
+        #expect(!model.togglePause())
+        #expect(!model.seek(by: 10))
         await session.playback.close()
         await model.shutdown()
     }

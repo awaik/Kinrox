@@ -27,7 +27,9 @@ struct MusicQueueView: View {
                         isPresented: Binding(
                             get: { detailTrack != nil }, set: { if !$0 { detailTrack = nil } })
                     ) {
-                        if let track = detailTrack { MusicTrackDetails(track: track) }
+                        if let track = detailTrack {
+                            MusicTrackDetails(track: track, isLocal: store.isLocalMusic)
+                        }
                     }
                     .onAppear { if !store.queueLoading { store.requestMusicQueue(offset: offset) } }
             }
@@ -37,7 +39,9 @@ struct MusicQueueView: View {
         .navigationTitle(L10n.text("Queue")).navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { SpotifyAttribution() }
+            if !store.isLocalMusic {
+                ToolbarItem(placement: .topBarTrailing) { SpotifyAttribution() }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     store.send(.setShuffle(shuffle: store.state.music?.shuffle != true))
@@ -66,7 +70,9 @@ struct MusicQueueView: View {
         .sheet(
             isPresented: Binding(get: { detailTrack != nil }, set: { if !$0 { detailTrack = nil } })
         ) {
-            if let track = detailTrack { MusicTrackDetails(track: track) }
+            if let track = detailTrack {
+                MusicTrackDetails(track: track, isLocal: store.isLocalMusic)
+            }
         }
         .onAppear {
             store.showsMusicQueue = true
@@ -142,16 +148,18 @@ struct MusicQueueView: View {
                 .accessibilityAction(named: L10n.text("Track details")) { detailTrack = item.track }
             Text(TimeFormat.string(item.track.duration)).font(KinroxFont.monoDigits(13))
                 .foregroundStyle(Palette.textTertiary)
-            Button {
-                store.toggleMusicLike(trackId: item.track.id, currentlyLiked: item.liked)
-            } label: {
-                RemoteMusicIcon(name: item.liked ? "SpotifySaved" : "SpotifyAdd", size: 16)
-                    .foregroundStyle(item.liked ? Palette.ember : Palette.textTertiary).frame(
-                        width: 44, height: 44)
-            }.buttonStyle(.borderless).accessibilityLabel(
-                L10n.format("Favorite %@", item.track.title)
-            )
-            .accessibilityValue(item.liked ? L10n.text("On") : L10n.text("Off"))
+            if store.musicAllows("like") {
+                Button {
+                    store.toggleMusicLike(trackId: item.track.id, currentlyLiked: item.liked)
+                } label: {
+                    RemoteMusicIcon(name: item.liked ? "SpotifySaved" : "SpotifyAdd", size: 16)
+                        .foregroundStyle(item.liked ? Palette.ember : Palette.textTertiary).frame(
+                            width: 44, height: 44)
+                }.buttonStyle(.borderless).accessibilityLabel(
+                    L10n.format("Favorite %@", item.track.title)
+                )
+                .accessibilityValue(item.liked ? L10n.text("On") : L10n.text("Off"))
+            }
         }.padding(.leading, 16).padding(.trailing, 4).frame(height: 60)
             .background(
                 item.section == .current ? Palette.glass : .clear,

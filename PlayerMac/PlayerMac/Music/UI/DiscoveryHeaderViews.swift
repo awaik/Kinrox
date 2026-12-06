@@ -41,7 +41,7 @@ struct DiscoverySeedHeader: View {
                         .background(Palette.glass, in: RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .help(L10n.text("Back to the previous seed"))
                     Image(systemName: "chevron.right")
                         .font(.system(size: 8, weight: .semibold))
@@ -165,7 +165,7 @@ struct DiscoverySeedHeader: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hairline))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .foregroundStyle(primary ? Palette.base : Palette.textPrimary)
                 .help(title)
                 .accessibilityLabel(title)
@@ -198,7 +198,7 @@ struct DiscoverySeedHeader: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 8).stroke(Palette.flame.opacity(0.5)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .help(L10n.text("Playing similar · Stop"))
             .accessibilityLabel(L10n.text("Stop adding similar tracks"))
         } else {
@@ -284,7 +284,7 @@ struct DiscoveryControls: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
@@ -337,7 +337,7 @@ struct DiscoveryChip: View {
             .overlay { if active { Capsule().stroke(Palette.flame.opacity(0.45)) } }
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 }

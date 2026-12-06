@@ -29,7 +29,7 @@ struct MusicRemoteView: View {
                     }
                     transport
                     switches
-                    MusicSimilarControl(store: store)
+                    if !store.isLocalMusic { MusicSimilarControl(store: store) }
                     HStack(spacing: 12) {
                         Image(systemName: "speaker.wave.2.fill").font(.system(size: 16))
                         MusicSlider(
@@ -61,7 +61,8 @@ struct MusicRemoteView: View {
                         )
                         .background(Palette.glass, in: RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hairline))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.plainFullArea)
+                    MusicScreensaverEntry(store: store)
                 }
                 .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12)
                 .frame(minHeight: max(0, geometry.size.height))
@@ -75,7 +76,9 @@ struct MusicRemoteView: View {
         .sheet(
             isPresented: Binding(get: { detailTrack != nil }, set: { if !$0 { detailTrack = nil } })
         ) {
-            if let track = detailTrack { MusicTrackDetails(track: track) }
+            if let track = detailTrack {
+                MusicTrackDetails(track: track, isLocal: store.isLocalMusic)
+            }
         }
         .sheet(isPresented: $showsSettings) { SettingsView(store: store, switchMode: switchMode) }
         .task {
@@ -106,7 +109,7 @@ struct MusicRemoteView: View {
             )
             .accessibilityLabel(L10n.text("Players"))
             Spacer()
-            SpotifyAttribution()
+            if !store.isLocalMusic { SpotifyAttribution() }
             Spacer()
             Button {
                 showsSettings = true
@@ -119,7 +122,7 @@ struct MusicRemoteView: View {
                 }.padding(.horizontal, 10).frame(height: 30).background(
                     Palette.glass, in: RoundedRectangle(cornerRadius: 8))
             }.accessibilityLabel(L10n.text("Settings"))
-        }.buttonStyle(.plain).frame(height: 44)
+        }.buttonStyle(.plainFullArea).frame(height: 44)
     }
 
     private var sourceIndicator: some View {
@@ -159,7 +162,7 @@ struct MusicRemoteView: View {
                     Spacer(minLength: 0)
                     Image(systemName: "info.circle").font(.body)
                 }
-            }.buttonStyle(.plain).accessibilityLabel(
+            }.buttonStyle(.plainFullArea).accessibilityLabel(
                 Text(L10n.text("Track details")) + Text(": " + (music?.track?.title ?? "")))
             VStack(spacing: 4) {
                 field(L10n.text("Artists"), music?.track?.artists.joined(separator: ", ") ?? "—")
@@ -177,7 +180,7 @@ struct MusicRemoteView: View {
                             $0.title + " — " + $0.artists.joined(separator: ", ")
                         }
                             ?? "—")
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plainFullArea)
             }
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(.black, in: RoundedRectangle(cornerRadius: 16))
@@ -234,8 +237,9 @@ struct MusicRemoteView: View {
                 .background(
                     size == 92 ? Palette.ember : Palette.glass,
                     in: RoundedRectangle(cornerRadius: size == 92 ? 28 : 20))
-        }.buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.4).accessibilityLabel(
-            title)
+        }.buttonStyle(.plainFullArea).disabled(!enabled).opacity(enabled ? 1 : 0.4)
+            .accessibilityLabel(
+                title)
     }
     private var switches: some View {
         HStack(spacing: 8) {
@@ -254,9 +258,14 @@ struct MusicRemoteView: View {
                 !store.musicAllows(
                     music?.repeatMode == .all || music?.repeatMode == .one
                         ? "toggling_repeat_track" : "toggling_repeat_context"))
-            RemoteMusicSwitch(title: L10n.text("Favorite"), on: music?.liked == true, heart: true) {
-                if let track = music?.track {
-                    store.toggleMusicLike(trackId: track.id, currentlyLiked: music?.liked == true)
+            if store.musicAllows("like") {
+                RemoteMusicSwitch(
+                    title: L10n.text("Favorite"), on: music?.liked == true, heart: true
+                ) {
+                    if let track = music?.track {
+                        store.toggleMusicLike(
+                            trackId: track.id, currentlyLiked: music?.liked == true)
+                    }
                 }
             }
         }.disabled(!store.controlsEnabled || !store.state.hasMedia)
@@ -301,7 +310,7 @@ struct RemoteMusicSwitch: View {
                 Palette.glass, in: RoundedRectangle(cornerRadius: 8)
             )
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hairline))
-        }.buttonStyle(.plain).accessibilityLabel(title).accessibilityValue(
+        }.buttonStyle(.plainFullArea).accessibilityLabel(title).accessibilityValue(
             value ?? (on ? L10n.text("On") : L10n.text("Off")))
     }
 }

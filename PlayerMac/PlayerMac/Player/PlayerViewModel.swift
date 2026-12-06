@@ -31,13 +31,12 @@ final class PlayerViewModel {
     var isStartingScreensaver = false
     let screensaverPresentation = ScreensaverPresentation()
     @ObservationIgnored var screensaverPauseTask: Task<Void, Never>?
-    @ObservationIgnored var screensaverPreparation: UUID?
+    @ObservationIgnored var pendingScreensaver = Screensaver.matrix
     @ObservationIgnored var screensaverStartCompletions: [(Bool) -> Void] = []
     var isScreensaverEngaged: Bool { screensaver != .off || isStartingScreensaver }
     /// Auto-advance to next folder file at video end.
     @ObservationIgnored var autoAdvance = true
     @ObservationIgnored var beforeStartingPlayback: ((@escaping @MainActor () -> Void) -> Bool)?
-    @ObservationIgnored var beforeStartingMatrix: ((@escaping (Bool) -> Void) -> Bool)?
     @ObservationIgnored var writeWatchProgress: ((WatchProgress) -> Void)?
     @ObservationIgnored var watchProgress = VideoWatchProgress()
     @ObservationIgnored var cancelPendingPlayback: (() -> Void)?
@@ -285,8 +284,8 @@ final class PlayerViewModel {
                 isShowingHome = false
                 isShowingConnectPhone = false
             }
-            if paused, isStartingScreensaver, screensaverPreparation == nil { activateMatrix() }
-            if !paused, screensaver == .matrix { setPaused(true) }
+            if paused, isStartingScreensaver { activateScreensaver() }
+            if !paused, screensaver.isActive { setPaused(true) }
             updateIdleParkTimer()
         case (.endReached, .flag(let reached)):
             let wasReached = endReached

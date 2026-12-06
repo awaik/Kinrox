@@ -129,12 +129,18 @@ struct RemoteSettingsView: View {
                 }
             }
             Spacer(minLength: 8)
-            Button(L10n.text("Forget")) { remote.forget(device.id) }
-                .font(KinroxFont.caption).foregroundStyle(Palette.flame)
-                .buttonStyle(.plain).padding(.horizontal, 14).padding(.vertical, 7)
-                .background(Palette.glass, in: Capsule())
-                .overlay(Capsule().strokeBorder(Palette.hairline))
-                .accessibilityLabel(L10n.format("Forget %@", device.name))
+            Button {
+                remote.forget(device.id)
+            } label: {
+                // Padding and capsule inside the label, so the whole capsule takes clicks.
+                Text(L10n.text("Forget"))
+                    .font(KinroxFont.caption).foregroundStyle(Palette.flame)
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(Palette.glass, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Palette.hairline))
+            }
+            .buttonStyle(.plainFullArea)
+            .accessibilityLabel(L10n.format("Forget %@", device.name))
         }.padding(14)
     }
 }

@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote 可免費用於個人非商業用途。禁止企業使用、銷售及付費訂閱。";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Mac 版 Kinrox 是採用 GNU GPL v3 授權條款的開放原始碼軟體。";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ 正在 %@ 上執行";
+"%@ screensaver. Press Escape to exit." = "%@ 螢幕保護程式。按 Escape 結束。";
+"A Julia fractal in bloom." = "綻放的朱利亞碎形。";
+"A flight through a fractal nebula." = "穿越碎形星雲的飛行。";
+"Active on Mac" = "正在 Mac 上執行";
+"Anime code rain in 3D." = "動漫風 3D 程式碼雨。";
+"Aurora" = "極光";
+"Bloom" = "綻放";
+"Bubbles" = "泡泡";
+"Esc exits. A playing movie pauses; music keeps playing." = "按 Esc 結束。正在播放的影片會暫停，音樂繼續播放。";
+"Exit Screensaver" = "結束螢幕保護程式";
+"Iridescent fractal bubbles." = "流光溢彩的碎形泡泡。";
+"Kaleidoscope" = "萬花筒";
+"Music keeps playing; the visuals follow it." = "音樂繼續播放，畫面隨之律動。";
+"Nebula" = "星雲";
+"Neon kaleidoscope patterns." = "霓虹萬花筒圖案。";
+"Silky northern lights." = "絲綢般的北極光。";
+"Start %@" = "開啟 %@";
+"To move with the music, allow Kinrox to record system audio." = "若要讓畫面隨音樂律動，請允許 Kinrox 錄製系統音訊。";
+"Turn Off" = "關閉";
+"Turn Off Screensaver" = "關閉螢幕保護程式";
+"Update Kinrox on Mac for more screensavers." = "更新 Mac 上的 Kinrox 以取得更多螢幕保護程式。";
+"Visuals move with the music playing in Kinrox." = "畫面隨 Kinrox 中播放的音樂律動。";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "螢幕保護程式";
 "Screensavers" = "螢幕保護程式";
 "Paused" = "已暫停";
 "On %@" = "在 %@ 上";
-"Matrix is running on %@" = "Matrix 正在 %@ 上執行";
-"Falling green code. No sound." = "落下的綠色程式碼。無聲音。";
-"Active on Mac. No sound." = "正在 Mac 上執行。無聲音。";
 "Starting pauses the movie. Your position is preserved." = "啟動時將暫停影片，並保留播放位置。";
 "%@ · Paused at %@" = "%@ · 暫停於 %@";
-"Turn On Matrix" = "開啟 Matrix";
-"Turn Off Matrix" = "關閉 Matrix";
 "On Mac: Esc exits the screensaver." = "在 Mac 上：按 Esc 結束螢幕保護程式。";
 "The movie stays paused." = "影片將保持暫停。";
 "Update Kinrox on Mac to use screensavers." = "請更新 Mac 上的 Kinrox 以使用螢幕保護程式。";
@@ -279,7 +299,6 @@
 "Volume up" = "調高音量";
 "Esc — exit" = "Esc — 結束";
 "Esc — exit · Movie paused" = "Esc — 結束 · 影片已暫停";
-"Matrix screensaver. Press Escape to exit." = "Matrix 螢幕保護程式。按 Escape 結束。";
 "The movie could not be paused. Try again." = "無法暫停影片，請再試一次。";
 
 /* Music mode — Figma page 08. */

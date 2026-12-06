@@ -179,6 +179,31 @@ struct PlayerRootViewTests {
         await model.shutdown()
     }
 
+    @Test("Home titlebar controls stay within right budget across intermediate window widths")
+    func homeTitlebarControlsNeverOverlapModePicker() async {
+        let recents = RecentFilesStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("kinrox-titlebar-\(UUID().uuidString).json"))
+        let session = PlayerSession(recents: recents)
+        let server = RemoteServer(recents: recents, pairing: session.pairing)
+        session.remote = server
+        defer { server.stop() }
+
+        for width in [CGFloat(640), 719, 720, 721, 860, 976, 1052, 1120] {
+            let budget = PlayerRootView.rightNavBudget(for: width)
+            let host = NSHostingView(
+                rootView: HomeTitlebarControls(
+                    session: session, budget: budget, iconOnly: width < 720, connect: {}
+                )
+                .preferredColorScheme(.dark))
+            host.setFrameSize(host.fittingSize)
+            host.layoutSubtreeIfNeeded()
+            #expect(
+                host.fittingSize.width <= budget + 0.5,
+                "Overflow at window width \(width): \(host.fittingSize.width) > \(budget)")
+        }
+    }
+
     private func layout(_ content: NSView) async throws {
         content.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(150))

@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote ব্যক্তিগত, অবাণিজ্যিক ব্যবহারের জন্য বিনামূল্যে। ব্যবসায়িক ব্যবহার, বিক্রি এবং অর্থের বিনিময়ে সাবস্ক্রিপশন নিষিদ্ধ।";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Mac-এর জন্য Kinrox হলো GNU GPL v3 লাইসেন্সের ওপেন-সোর্স সফটওয়্যার।";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ স্ক্রিনসেভার %@-এ চলছে";
+"%@ screensaver. Press Escape to exit." = "%@ স্ক্রিনসেভার। বের হতে Escape চাপুন।";
+"A Julia fractal in bloom." = "প্রস্ফুটিত জুলিয়া ফ্র্যাক্টাল।";
+"A flight through a fractal nebula." = "ফ্র্যাক্টাল নীহারিকার মধ্য দিয়ে উড়ান।";
+"Active on Mac" = "Mac-এ চালু আছে";
+"Anime code rain in 3D." = "3D-তে অ্যানিমে কোডের বৃষ্টি।";
+"Aurora" = "অরোরা";
+"Bloom" = "প্রস্ফুটন";
+"Bubbles" = "বুদবুদ";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc চাপলে বের হবে। চলমান সিনেমা বিরতিতে যাবে; সংগীত বাজতে থাকবে।";
+"Exit Screensaver" = "স্ক্রিনসেভার থেকে বের হন";
+"Iridescent fractal bubbles." = "রংধনু-রঙা ফ্র্যাক্টাল বুদবুদ।";
+"Kaleidoscope" = "ক্যালিডোস্কোপ";
+"Music keeps playing; the visuals follow it." = "সংগীত বাজতে থাকে; দৃশ্য তার সঙ্গে চলে।";
+"Nebula" = "নীহারিকা";
+"Neon kaleidoscope patterns." = "নিয়ন ক্যালিডোস্কোপ নকশা।";
+"Silky northern lights." = "রেশমি মেরুজ্যোতি।";
+"Start %@" = "%@ চালু করুন";
+"To move with the music, allow Kinrox to record system audio." = "সংগীতের সঙ্গে দৃশ্য চলতে, Kinrox-কে সিস্টেম অডিও রেকর্ড করার অনুমতি দিন।";
+"Turn Off" = "বন্ধ করুন";
+"Turn Off Screensaver" = "স্ক্রিনসেভার বন্ধ করুন";
+"Update Kinrox on Mac for more screensavers." = "আরও স্ক্রিনসেভার পেতে Mac-এ Kinrox আপডেট করুন।";
+"Visuals move with the music playing in Kinrox." = "Kinrox-এ বাজানো সংগীতের সঙ্গে দৃশ্য চলে।";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "স্ক্রিনসেভার";
 "Screensavers" = "স্ক্রিনসেভার";
 "Paused" = "বিরতিতে";
 "On %@" = "%@-এ";
-"Matrix is running on %@" = "%@-এ Matrix চলছে";
-"Falling green code. No sound." = "নিচে নামতে থাকা সবুজ কোড। কোনো শব্দ নেই।";
-"Active on Mac. No sound." = "Mac-এ চালু আছে। কোনো শব্দ নেই।";
 "Starting pauses the movie. Your position is preserved." = "চালু করলে সিনেমা বিরতিতে যাবে। প্লেব্যাকের অবস্থান বজায় থাকবে।";
 "%@ · Paused at %@" = "%@ · %@-এ বিরতিতে";
-"Turn On Matrix" = "Matrix চালু করুন";
-"Turn Off Matrix" = "Matrix বন্ধ করুন";
 "On Mac: Esc exits the screensaver." = "Mac-এ: Esc দিয়ে স্ক্রিনসেভার বন্ধ করুন।";
 "The movie stays paused." = "সিনেমা বিরতিতে থাকবে।";
 "Update Kinrox on Mac to use screensavers." = "স্ক্রিনসেভার ব্যবহার করতে Mac-এ Kinrox আপডেট করুন।";
@@ -279,7 +299,6 @@
 "Volume up" = "ভলিউম বাড়ান";
 "Esc — exit" = "Esc — বের হন";
 "Esc — exit · Movie paused" = "Esc — বের হন · সিনেমা বিরতিতে";
-"Matrix screensaver. Press Escape to exit." = "Matrix স্ক্রিনসেভার। বের হতে Escape চাপুন।";
 "The movie could not be paused. Try again." = "সিনেমা থামানো যায়নি। আবার চেষ্টা করুন।";
 
 /* Music mode — Figma page 08. */

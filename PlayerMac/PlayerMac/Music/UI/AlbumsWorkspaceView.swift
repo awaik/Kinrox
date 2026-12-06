@@ -74,7 +74,7 @@ struct AlbumsWorkspaceView: View {
                     .frame(height: 30)
                     .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
 
                 Spacer(minLength: 8)
 
@@ -93,7 +93,7 @@ struct AlbumsWorkspaceView: View {
                                 .font(.system(size: 11))
                                 .foregroundStyle(Palette.textTertiary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                         .accessibilityLabel(L10n.text("Clear search"))
                     }
                 }
@@ -118,7 +118,7 @@ struct AlbumsWorkspaceView: View {
                     active ? Palette.glassStrong : Palette.glass,
                     in: RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
     }
 }
 
@@ -159,7 +159,7 @@ private struct AlbumWorkspaceCard: View {
                     )
                     .overlay(Circle().stroke(Palette.strokeGlass))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .accessibilityLabel(L10n.format("Play album: %@", album.title))
 
                 Button {
@@ -181,7 +181,7 @@ private struct AlbumWorkspaceCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
 
                 Button {
                     model.insertAlbumInQueue(album)
@@ -197,7 +197,7 @@ private struct AlbumWorkspaceCard: View {
                     .frame(height: 28)
                     .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 6))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
 
                 Button {
                     model.openSimilar(album: album)
@@ -213,7 +213,7 @@ private struct AlbumWorkspaceCard: View {
                     .frame(height: 28)
                     .background(Palette.ember.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
 
                 MusicHeart(
                     liked: model.library.savedAlbumIDs.contains(album.id),
@@ -232,7 +232,7 @@ private struct AlbumWorkspaceCard: View {
                         .frame(width: 28, height: 28)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .accessibilityLabel(
                     isExpanded ? L10n.text("Collapse") : L10n.text("Tracks"))
             }
@@ -266,7 +266,7 @@ private struct AlbumWorkspaceCard: View {
                                         L10n.text("Add to queue"),
                                         active: hoveredTrack.id == track.id)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                             .accessibilityLabel(L10n.text("Add to queue"))
                             Text(TimeFormat.string(track.duration))
                                 .font(KinroxFont.monoDigits(11))

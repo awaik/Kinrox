@@ -14,7 +14,8 @@ extension RemoteAppModel {
             title: sample.title, position: sample.position(at: Date()),
             duration: sample.duration, paused: sample.paused, volume: sample.volume,
             fullscreen: sample.fullscreen, hasMedia: sample.hasMedia,
-            canNext: demo.canNext, canPrevious: demo.canPrevious, screensaver: sample.screensaver)
+            canNext: demo.canNext, canPrevious: demo.canPrevious, screensaver: sample.screensaver,
+            screensavers: Screensaver.catalog)
         receivedAt = scheduler.now
         frozenPosition = state.position
         hasState = true

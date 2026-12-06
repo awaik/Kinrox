@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Kinrox Remote miễn phí cho mục đích cá nhân, phi thương mại. Cấm sử dụng cho hoạt động kinh doanh, bán lại và cung cấp gói đăng ký trả phí.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Kinrox cho Mac là phần mềm mã nguồn mở theo giấy phép GNU GPL v3.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ đang chạy trên %@";
+"%@ screensaver. Press Escape to exit." = "Trình bảo vệ màn hình %@. Nhấn Escape để thoát.";
+"A Julia fractal in bloom." = "Fractal Julia đang nở rộ.";
+"A flight through a fractal nebula." = "Chuyến bay xuyên tinh vân fractal.";
+"Active on Mac" = "Đang chạy trên Mac";
+"Anime code rain in 3D." = "Mưa mã anime 3D.";
+"Aurora" = "Cực quang";
+"Bloom" = "Nở hoa";
+"Bubbles" = "Bong bóng";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc để thoát. Phim đang phát sẽ tạm dừng; nhạc vẫn tiếp tục phát.";
+"Exit Screensaver" = "Thoát trình bảo vệ màn hình";
+"Iridescent fractal bubbles." = "Bong bóng fractal óng ánh.";
+"Kaleidoscope" = "Kính vạn hoa";
+"Music keeps playing; the visuals follow it." = "Nhạc vẫn phát; hình ảnh chuyển động theo nhạc.";
+"Nebula" = "Tinh vân";
+"Neon kaleidoscope patterns." = "Hoa văn kính vạn hoa neon.";
+"Silky northern lights." = "Cực quang mềm mượt như lụa.";
+"Start %@" = "Bật %@";
+"To move with the music, allow Kinrox to record system audio." = "Để chuyển động theo nhạc, hãy cho phép Kinrox ghi âm thanh hệ thống.";
+"Turn Off" = "Tắt";
+"Turn Off Screensaver" = "Tắt trình bảo vệ màn hình";
+"Update Kinrox on Mac for more screensavers." = "Cập nhật Kinrox trên Mac để có thêm trình bảo vệ màn hình.";
+"Visuals move with the music playing in Kinrox." = "Hình ảnh chuyển động theo nhạc đang phát trong Kinrox.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Trình bảo vệ màn hình";
 "Screensavers" = "Trình bảo vệ màn hình";
 "Paused" = "Đã tạm dừng";
 "On %@" = "Trên %@";
-"Matrix is running on %@" = "Matrix đang chạy trên %@";
-"Falling green code. No sound." = "Mã xanh rơi xuống. Không có âm thanh.";
-"Active on Mac. No sound." = "Đang chạy trên Mac. Không có âm thanh.";
 "Starting pauses the movie. Your position is preserved." = "Khi bật, phim sẽ tạm dừng và giữ nguyên vị trí phát.";
 "%@ · Paused at %@" = "%@ · Tạm dừng tại %@";
-"Turn On Matrix" = "Bật Matrix";
-"Turn Off Matrix" = "Tắt Matrix";
 "On Mac: Esc exits the screensaver." = "Trên Mac: nhấn Esc để thoát trình bảo vệ màn hình.";
 "The movie stays paused." = "Phim vẫn tạm dừng.";
 "Update Kinrox on Mac to use screensavers." = "Cập nhật Kinrox trên Mac để dùng trình bảo vệ màn hình.";
@@ -279,7 +299,6 @@
 "Volume up" = "Tăng âm lượng";
 "Esc — exit" = "Esc — thoát";
 "Esc — exit · Movie paused" = "Esc — thoát · Phim đã tạm dừng";
-"Matrix screensaver. Press Escape to exit." = "Trình bảo vệ màn hình Matrix. Nhấn Escape để thoát.";
 "The movie could not be paused. Try again." = "Không thể tạm dừng phim. Hãy thử lại.";
 
 /* Music mode — Figma page 08. */

@@ -70,6 +70,30 @@ rendered `*.prompt.md`, `questions.md` / `answers.md`, `state.env`,
 `git-status-before.txt`, and `fingerprint-before.json`. Fingerprints detect
 changed dirty paths; they are not backups and do not capture ignored files.
 
+## Plan check after review (exit 11)
+
+Owner decision 2026-12-06: plan review must not widen the task. After review the
+runner always stops before implementation.
+
+1. Read the run's `plan-review-N.diff` (plan before and after review) and the
+   document sections `Review proposals outside scope` and `Risks deliberately
+   not covered`.
+2. Confirm the review changed the plan only for inaccuracies, missed places of
+   the same fix, checks, and CRITICAL findings with all three signs (goal missed,
+   concrete scenario at real scale, irreversible harm), within the plan's
+   `Boundaries`. A new table, migration, state, flag, queue, background process,
+   or module in the plan is a finding: move it to `Review proposals outside
+   scope` by editing the document.
+3. Do not take proposals into the work yourself. If the reviewer calls one
+   necessary for the goal, or you agree, ask the owner and show exactly what it
+   adds (entity, files, migration).
+4. Write `answers.md`: "orchestrator: plan checked after review" plus what was
+   removed or accepted (owner-accepted items marked `owner:`), then resume in the
+   background: `run.sh --resume "<run directory>"`.
+
+When review stopped with questions (exit 10), the plan diff is already in the
+run directory; check it the same way together with the answers.
+
 ## Questions (exit 10)
 
 Read the run's summary and questions. Resolve facts from Kinrox code and
@@ -118,8 +142,14 @@ Inspect the actual document and diff, not just the agents' conclusions:
   a separate macOS 14 runtime check; preserve the owner's sleep/reboot waiver.
 
 Correct a small, clear defect and rerun the affected check. For substantial
-unfinished work (exit 12), record findings in `answers.md` and resume, at most
-twice. A completed run cannot be resumed; if verification disproves completion,
+unfinished work (exit 12), record all findings in one `answers.md` and resume
+once (owner decision 2026-11-30: one review, one fix round). After that round
+there is no second review and no new round: read the round's diff and check its
+results yourself, fix anything critical (a regression of this work or a broken
+plan requirement with a concrete scenario and an irreversible effect: user data
+loss, access, secrets, external writes, the user's audio) yourself and rerun the
+affected check, and only report the rest. Another round only on the owner's
+decision. A completed run cannot be resumed; if verification disproves completion,
 record the finding and continue only within the authorized implementation scope,
 correcting the document's status and location under the research README before
 starting a new execution stage. Never overwrite a conflicting document.

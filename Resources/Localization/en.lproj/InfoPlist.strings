@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox uses your local network to connect the iPhone remote and Mac player.";
+"NSAudioCaptureUsageDescription" = "Kinrox listens to the music it plays so screensavers can move to the beat. Audio stays on this Mac.";

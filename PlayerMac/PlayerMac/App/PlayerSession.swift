@@ -29,6 +29,7 @@ final class PlayerSession {
     let spotify = SpotifyAccount()
     let soloist = SoloistSetup()
     let playback = PlaybackCoordinator()
+    let screensaverAudio = ScreensaverAudioMonitor()
 
     func selectHome() {
         if mode != .video { mode = .video }
@@ -97,6 +98,7 @@ final class PlayerSession {
             store: demoMusic ? DemoMusicLibraryStore() : DisconnectedMusicLibraryStore(),
             defaults: musicDefaults, workspaceActive: false)
         music.setWorkspaceActive(mode == .music)
+        configureScreensaverAudio()
         spotify.onInteractiveConnection = { [weak self] in
             guard let self, !demoMusic else { return }
             (self.music.store as? SpotifyLibraryStore)?.retire()
@@ -173,6 +175,14 @@ final class PlayerSession {
 
     var activeControlTarget: PlaybackCoordinator.Source {
         if mode == .music { return .music }
+        if model?.isScreensaverEngaged == true {
+            if playback.activeSource == .localAudio, localAudio.currentTrack != nil {
+                return .localAudio
+            }
+            if playback.activeSource == .music, music.currentTrack != nil {
+                return .music
+            }
+        }
         if model?.hasMedia == true, model?.isShowingHome == false { return .video }
         if localAudio.currentTrack != nil,
             playback.activeSource == .localAudio
@@ -184,14 +194,27 @@ final class PlayerSession {
         return .video
     }
 
-    var unmodifiedShortcutsAllowed: Bool {
+    private var modalOverlayAllowsShortcuts: Bool {
         !isOpenPanelShown && !isHomeSearchFocused && !isLibrarySheetShown && pairing.prompt == nil
             && model?.isShowingConnectPhone != true && model?.trackController.presentation == nil
-            && model?.trackController.isChoosingFile != true && model?.isScreensaverEngaged != true
+            && model?.trackController.isChoosingFile != true
+    }
+
+    /// Music and local audio stay controllable while a screensaver runs; video does not.
+    var playbackShortcutsAllowed: Bool {
+        guard modalOverlayAllowsShortcuts else { return false }
+        if model?.isScreensaverEngaged == true {
+            return activeControlTarget != .video
+        }
+        return true
+    }
+
+    var unmodifiedShortcutsAllowed: Bool {
+        modalOverlayAllowsShortcuts && model?.isScreensaverEngaged != true
     }
 
     var canControl: Bool {
-        guard unmodifiedShortcutsAllowed else { return false }
+        guard playbackShortcutsAllowed else { return false }
         switch activeControlTarget {
         case .music: return music.currentTrack != nil
         case .localAudio: return localAudio.currentTrack != nil

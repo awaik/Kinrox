@@ -21,7 +21,12 @@ targets:
       - LockScreenShared
       - ../Resources/Branding.xcassets
       - ../Resources/Localization
-      - ../Shared
+      - path: ../Shared
+        excludes: ["Screensavers/Shaders"]
+      # Screensaver shaders compile at run time; Xcode needs no Metal toolchain.
+      - path: ../Shared/Screensavers/Shaders
+        type: folder
+        buildPhase: resources
       - path: LICENSE.txt
         buildPhase: resources
       - path: ../LICENSE

@@ -49,7 +49,7 @@ struct MusicLikeSheet: View {
                         }.font(.system(size: 17)).foregroundStyle(Palette.flame).padding(
                             .horizontal, 20
                         ).frame(height: 52)
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.plainFullArea)
                     if creating {
                         HStack {
                             TextField(L10n.text("Playlist name"), text: $title).textFieldStyle(
@@ -108,7 +108,7 @@ struct MusicLikeSheet: View {
                     horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }.padding(.horizontal, 20).frame(minHeight: 52).contentShape(Rectangle())
-        }.buttonStyle(.plain).contextMenu {
+        }.buttonStyle(.plainFullArea).contextMenu {
             SpotifyContentLink(
                 kind: option.kind == .playlist ? "playlist" : "artist", id: option.id)
         }.disabled(!store.controlsEnabled)

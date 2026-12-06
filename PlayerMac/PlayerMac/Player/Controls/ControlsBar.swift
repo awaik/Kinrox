@@ -8,6 +8,7 @@ struct ControlsBar: View {
     let actions: PlayerActions
     @State private var showsPlaylist = false
     @State private var showsRecents = false
+    @State private var showsScreensavers = false
 
     var body: some View {
         VStack(spacing: 14) {
@@ -46,6 +47,12 @@ struct ControlsBar: View {
                         showsRecents.toggle()
                     }
                     .popover(isPresented: $showsRecents, arrowEdge: .top) { recentsPopover }
+                    IconButton(systemName: "sparkles.tv", help: L10n.text("Screensavers")) {
+                        showsScreensavers.toggle()
+                    }
+                    .screensaverPicker(isPresented: $showsScreensavers, current: model.screensaver)
+                    { model.startScreensaver($0) }
+                    .accessibilityIdentifier("screensaver-picker-button")
                     IconButton(
                         systemName: model.isFullscreen
                             ? "arrow.down.right.and.arrow.up.left"
@@ -64,7 +71,7 @@ struct ControlsBar: View {
         .background(.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 32))
         .kinroxGlass(in: RoundedRectangle(cornerRadius: 32))
         .onHover { overlay.set(.hover, active: $0) }
-        .onChange(of: showsPlaylist || showsRecents) { _, open in
+        .onChange(of: showsPlaylist || showsRecents || showsScreensavers) { _, open in
             overlay.set(.popover, active: open)
         }
     }

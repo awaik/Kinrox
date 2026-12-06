@@ -28,7 +28,7 @@ struct RecentCard: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .opacity(isAvailable ? 1 : 0.38)
         .scaleEffect(isHovering && isAvailable ? 1.02 : 1)
         .animation(.spring(duration: 0.25), value: isHovering)

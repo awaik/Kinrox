@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox gebruikt je lokale netwerk om de iPhone-afstandsbediening met de Mac-speler te verbinden.";
+"NSAudioCaptureUsageDescription" = "Kinrox luistert naar de muziek die het afspeelt, zodat schermbeveiligingen op de maat bewegen. Het geluid blijft op deze Mac.";

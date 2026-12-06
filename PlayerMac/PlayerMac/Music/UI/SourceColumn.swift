@@ -45,7 +45,7 @@ struct SourceColumn: View {
                 .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.strokeGlass))
                 .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
 
             HStack(spacing: 6) {
                 Text(expandedSectionTitle)
@@ -68,7 +68,7 @@ struct SourceColumn: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill").font(.system(size: 11))
                             .foregroundStyle(Palette.textTertiary)
-                    }.buttonStyle(.plain).accessibilityLabel(L10n.text("Clear search"))
+                    }.buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Clear search"))
                 }
             }
             .padding(.horizontal, 8).frame(height: 28)
@@ -118,7 +118,7 @@ struct SourceColumn: View {
                                 .overlay(
                                     Capsule().stroke(
                                         selected ? Palette.ember.opacity(0.5) : Palette.hairline))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.plainFullArea)
                     }
                 }
             }
@@ -139,7 +139,7 @@ struct SourceColumn: View {
             } label: {
                 Text(model.sortAlbumsByArtist ? L10n.text("By artist") : L10n.text("By title"))
                     .font(.system(size: 11)).foregroundStyle(Palette.textSecondary)
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
         }
     }
 
@@ -152,7 +152,7 @@ struct SourceColumn: View {
                 .background(
                     active ? Palette.glassStrong : Palette.glass,
                     in: RoundedRectangle(cornerRadius: 6))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plainFullArea)
     }
 
     @ViewBuilder
@@ -188,7 +188,7 @@ struct SourceColumn: View {
                 }
                 .padding(.horizontal, 10).frame(height: 30).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .accessibilityAddTraits(
                 model.selection.source == .albums && model.isAlbumsOverview ? .isSelected : [])
             Button {
@@ -197,7 +197,7 @@ struct SourceColumn: View {
                 Text(L10n.text("Show all  →")).font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.flame).padding(.horizontal, 6).frame(height: 24)
                     .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
         }
         .background(
             model.selection.source == .albums && model.isAlbumsOverview
@@ -236,7 +236,7 @@ struct SourceColumn: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).frame(height: 40)
                 .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
             Button {
                 model.insertAlbumInQueue(album)
             } label: {
@@ -245,7 +245,7 @@ struct SourceColumn: View {
                     .contentShape(Rectangle())
                     .hoverHelp(
                         L10n.text("Add to queue"), active: hoveredRow.id == "album:" + album.id)
-            }.buttonStyle(.plain).accessibilityLabel(L10n.text("Add to queue"))
+            }.buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Add to queue"))
         }
         .padding(.horizontal, 10)
         .background(
@@ -294,7 +294,7 @@ struct SourceColumn: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).frame(height: 30)
                 .contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+            }.buttonStyle(.plainFullArea).accessibilityAddTraits(selected ? .isSelected : [])
 
             Button {
                 model.insertPlaylistInQueue(playlist)
@@ -310,7 +310,7 @@ struct SourceColumn: View {
                             ),
                         active: hoveredRow.id == "playlist:" + playlist.id)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainFullArea)
             .disabled(!playlist.itemsAvailable)
             .accessibilityLabel(L10n.text("Add to queue"))
         }
@@ -342,7 +342,7 @@ struct SourceColumn: View {
                 Text(artist.name).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading).frame(height: 30)
                     .contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
             MusicHeart(
                 liked: model.library.followedArtistIDs.contains(artist.id), title: artist.name
             ) {
@@ -381,7 +381,7 @@ struct SourceColumn: View {
             Button(action: action) {
                 Text(L10n.text("Show all  →")).font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.flame).contentShape(Rectangle())
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainFullArea)
         }
         .padding(.top, 18).padding(.bottom, 6).padding(.horizontal, 10)
     }
@@ -418,7 +418,7 @@ struct SourceColumn: View {
             .background(
                 isSelected ? Palette.glassStrong : .clear, in: RoundedRectangle(cornerRadius: 6))
         }
-        .buttonStyle(.plain).accessibilityAddTraits(isSelected ? .isSelected : [])
+        .buttonStyle(.plainFullArea).accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var expandedSectionTitle: String {
@@ -479,7 +479,7 @@ struct MusicSourcePicker: View {
                         .frame(height: 26)
                         .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 6))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
             }
         }
         .padding(8)

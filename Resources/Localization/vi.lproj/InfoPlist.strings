@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox sử dụng mạng cục bộ để kết nối điều khiển iPhone và trình phát Mac.";
+"NSAudioCaptureUsageDescription" = "Kinrox nghe nhạc mà ứng dụng đang phát để trình bảo vệ màn hình chuyển động theo nhịp. Âm thanh chỉ ở trên máy Mac này.";

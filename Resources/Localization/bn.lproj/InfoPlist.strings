@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox স্থানীয় নেটওয়ার্ক দিয়ে iPhone রিমোট ও Mac প্লেয়ার সংযুক্ত করে।";
+"NSAudioCaptureUsageDescription" = "Kinrox নিজের বাজানো সংগীত শোনে, যাতে স্ক্রিনসেভার তালে তালে চলে। অডিও এই Mac-এই থাকে।";

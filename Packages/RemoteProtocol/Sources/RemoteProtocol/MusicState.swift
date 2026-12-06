@@ -34,6 +34,10 @@ public struct RemoteMusicTrack: Codable, Sendable, Equatable {
 }
 
 public struct MusicState: Codable, Sendable, Equatable {
+    /// `requestState` feature declared by remotes that can display `origin == .local`
+    /// music controls without Spotify-only attribution or actions.
+    public static let localFeature = "localMusic.v1"
+
     public var track: RemoteMusicTrack?
     public var nextTrack: RemoteMusicTrack?
     public var liked: Bool

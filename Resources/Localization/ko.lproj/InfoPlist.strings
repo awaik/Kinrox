@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Kinrox는 로컬 네트워크로 iPhone 리모컨과 Mac 플레이어를 연결합니다.";
+"NSAudioCaptureUsageDescription" = "Kinrox는 재생 중인 음악을 듣고 화면 보호기가 비트에 맞춰 움직이게 합니다. 오디오는 이 Mac 밖으로 나가지 않습니다.";

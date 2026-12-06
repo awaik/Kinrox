@@ -254,18 +254,38 @@
 "Kinrox Remote is free for personal, noncommercial use. Business use, sales, and paid subscriptions are prohibited." = "Το Kinrox Remote είναι δωρεάν για προσωπική, μη εμπορική χρήση. Απαγορεύονται η επαγγελματική χρήση, η πώληση και οι συνδρομές επί πληρωμή.";
 "Kinrox for Mac is open-source software licensed under the GNU GPL v3." = "Το Kinrox για Mac είναι λογισμικό ανοικτού κώδικα με άδεια GNU GPL v3.";
 
-/* Matrix screensaver — Figma page 07. */
+/* Music screensavers — Figma page 19. */
+"%@ is running on %@" = "%@ σε λειτουργία στο %@";
+"%@ screensaver. Press Escape to exit." = "Προφύλαξη οθόνης %@. Πατήστε Escape για έξοδο.";
+"A Julia fractal in bloom." = "Ένα φράκταλ Julia σε άνθιση.";
+"A flight through a fractal nebula." = "Πτήση μέσα από ένα φράκταλ νεφέλωμα.";
+"Active on Mac" = "Ενεργό στο Mac";
+"Anime code rain in 3D." = "Βροχή κώδικα anime σε 3D.";
+"Aurora" = "Σέλας";
+"Bloom" = "Άνθιση";
+"Bubbles" = "Φυσαλίδες";
+"Esc exits. A playing movie pauses; music keeps playing." = "Esc για έξοδο. Η ταινία σε αναπαραγωγή μπαίνει σε παύση· η μουσική συνεχίζει.";
+"Exit Screensaver" = "Έξοδος από την προφύλαξη οθόνης";
+"Iridescent fractal bubbles." = "Ιριδίζουσες φράκταλ φυσαλίδες.";
+"Kaleidoscope" = "Καλειδοσκόπιο";
+"Music keeps playing; the visuals follow it." = "Η μουσική συνεχίζει· η εικόνα την ακολουθεί.";
+"Nebula" = "Νεφέλωμα";
+"Neon kaleidoscope patterns." = "Μοτίβα καλειδοσκοπίου νέον.";
+"Silky northern lights." = "Μεταξένιο βόρειο σέλας.";
+"Start %@" = "Έναρξη %@";
+"To move with the music, allow Kinrox to record system audio." = "Για κίνηση με τη μουσική, επιτρέψτε στο Kinrox να εγγράφει τον ήχο συστήματος.";
+"Turn Off" = "Απενεργοποίηση";
+"Turn Off Screensaver" = "Απενεργοποίηση προφύλαξης οθόνης";
+"Update Kinrox on Mac for more screensavers." = "Ενημερώστε το Kinrox στο Mac για περισσότερες προφυλάξεις οθόνης.";
+"Visuals move with the music playing in Kinrox." = "Η εικόνα κινείται με τη μουσική που παίζει στο Kinrox.";
+
+/* Screensaver controls — Figma page 07. */
 "Screensaver" = "Προφύλαξη οθόνης";
 "Screensavers" = "Προφυλάξεις οθόνης";
 "Paused" = "Σε παύση";
 "On %@" = "Στο %@";
-"Matrix is running on %@" = "Το Matrix εκτελείται στο %@";
-"Falling green code. No sound." = "Πράσινος κώδικας που πέφτει. Χωρίς ήχο.";
-"Active on Mac. No sound." = "Ενεργό στο Mac. Χωρίς ήχο.";
 "Starting pauses the movie. Your position is preserved." = "Η έναρξη θέτει την ταινία σε παύση. Η θέση αναπαραγωγής διατηρείται.";
 "%@ · Paused at %@" = "%@ · Σε παύση στο %@";
-"Turn On Matrix" = "Ενεργοποίηση Matrix";
-"Turn Off Matrix" = "Απενεργοποίηση Matrix";
 "On Mac: Esc exits the screensaver." = "Στο Mac: το Esc κλείνει την προφύλαξη οθόνης.";
 "The movie stays paused." = "Η ταινία παραμένει σε παύση.";
 "Update Kinrox on Mac to use screensavers." = "Ενημερώστε το Kinrox στο Mac για να χρησιμοποιήσετε προφυλάξεις οθόνης.";
@@ -279,7 +299,6 @@
 "Volume up" = "Αύξηση έντασης";
 "Esc — exit" = "Esc — έξοδος";
 "Esc — exit · Movie paused" = "Esc — έξοδος · Ταινία σε παύση";
-"Matrix screensaver. Press Escape to exit." = "Προφύλαξη οθόνης Matrix. Πατήστε Escape για έξοδο.";
 "The movie could not be paused. Try again." = "Δεν ήταν δυνατή η παύση της ταινίας. Δοκιμάστε ξανά.";
 
 /* Music mode — Figma page 08. */

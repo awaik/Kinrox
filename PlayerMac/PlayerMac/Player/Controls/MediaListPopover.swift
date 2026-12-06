@@ -43,7 +43,7 @@ struct MediaListRow: View {
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .opacity(isAvailable ? 1 : 0.4)
         .onHover { isHovering = $0 }
     }
@@ -66,7 +66,7 @@ struct MediaListPopover<Rows: View>: View {
                 Spacer()
                 if let headerActionTitle, let headerAction {
                     Button("\(headerActionTitle)  →", action: headerAction)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainFullArea)
                         .font(KinroxFont.caption)
                         .foregroundStyle(Palette.flame)
                 }
@@ -104,7 +104,7 @@ struct MediaListPopover<Rows: View>: View {
                     )
                     .contentShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .accessibilityIdentifier("popover-open-video-home-button")
             }
         }

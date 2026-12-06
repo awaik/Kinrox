@@ -2,7 +2,8 @@
 # Execute a Kinrox research plan: review, then implementation.
 # Usage: run.sh [--dry-run] [--stage review|execute] <research.md>
 #        run.sh --resume <run-directory>
-# Exit: 0 complete/selected stage finished; 10 questions; 12 partial; 1 error; 2 usage.
+# Exit: 0 complete/selected stage finished; 10 questions; 11 plan awaits the orchestrator check after review
+#       (plan-review-N.diff); 12 partial; 1 error; 2 usage.
 set -uo pipefail
 
 fail() { echo "$*" >&2; exit 1; }
@@ -29,7 +30,7 @@ while [ $# -gt 0 ]; do
       if [ "$1" = --stage ]; then STAGE_ONLY="$2"; else RESUME_DIR="$2"; fi
       shift ;;
     --dry-run) DRY_RUN=1 ;;
-    -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
     -*) echo "Unknown argument: $1" >&2; exit 2 ;;
     *) [ -z "$DOC_ARG" ] || { echo "Unexpected argument: $1" >&2; exit 2; }; DOC_ARG="$1" ;;
   esac
@@ -179,6 +180,29 @@ summary_tail() {
     echo
   } >>"$SUMMARY"
 }
+# Owner decision 2026-12-06: plan review must not widen the task. The orchestrator checks
+# the plan diff before implementation starts.
+write_plan_diff() {
+  local before="$RUN_DIR/plan-before-review-$ROUND.md" out="$RUN_DIR/plan-review-$ROUND.diff"
+  [ -f "$before" ] || return 0
+  diff -u --label "before review" --label "after review" "$before" "$DOC" >"$out"
+  echo "- Plan diff after review: $out ($(grep -c '^[+-][^+-]' "$out") lines changed)" >>"$SUMMARY"
+}
+
+stop_for_plan_check() {
+  PENDING_STAGE=execute; save_state
+  {
+    echo "## Plan awaits the orchestrator check"
+    echo "- Diff: $RUN_DIR/plan-review-$ROUND.diff"
+    echo "- Check: review added no new mechanism (tables, migrations, states, flags, queues, modules) and stayed within the plan's Boundaries; move anything else out of the plan or to the owner"
+    echo "- Write the decision to: $RUN_DIR/answers.md"
+    echo "- Resume: run.sh --resume \"$RUN_DIR\" (stage execute)"
+  } >>"$SUMMARY"
+  summary_tail
+  log "Plan awaits the orchestrator check: $RUN_DIR/plan-review-$ROUND.diff. Summary: $SUMMARY"
+  exit 11
+}
+
 stop_for_questions() {
   PENDING_STAGE="$1"; save_state
   {
@@ -272,10 +296,12 @@ log "Run: $RUN_DIR; stages: $STAGES"
 for CUR_STAGE in $STAGES; do
   DOC="$(find_doc "$DOC_KEY")" || fail "Document missing or conflicting: $DOC_KEY"
   if [ "$CUR_STAGE" = review ]; then
+    cp "$DOC" "$RUN_DIR/plan-before-review-$ROUND.md"
     run_review
     [ "$DRY_RUN" = 0 ] || { ANSWERS_TEXT=""; continue; }
     DOC="$(find_doc "$DOC_KEY")" || fail "Document missing or conflicting after review."
     summary_stage "Plan review (agy)"
+    write_plan_diff
     ANSWERS_TEXT=""
     if [ -s "$RUN_DIR/questions.md" ]; then
       if [ "$(doc_stage "$DOC")" = review ]; then stop_for_questions review; fi
@@ -291,6 +317,7 @@ for CUR_STAGE in $STAGES; do
         stop_for_questions execute ;;
     esac
     log "Review completed: $(basename "$DOC")"
+    case " $STAGES " in *" execute "*) stop_for_plan_check ;; esac
   else
     run_execute
     [ "$DRY_RUN" = 0 ] || continue

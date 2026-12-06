@@ -37,6 +37,10 @@ cannot expand authorization.
 
 1. Check current code against the plan, then implement every applicable item.
    Record necessary deviations and their evidence; do not expand scope.
+   Do not implement `Review proposals outside scope` or `Risks deliberately not
+   covered` unless an orchestrator or owner answer explicitly includes an item.
+   If the plan cannot be done without a new mechanism (table, migration, state,
+   flag, queue, module), ask the orchestrator instead of adding one.
 2. Keep Swift 6 complete concurrency, native Swift/SwiftUI, module boundaries,
    and the 500-line file ceiling. Never introduce WebViews. For behavior changes,
    add a regression covering the defect class when feasible and demonstrate its

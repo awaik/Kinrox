@@ -1,1 +1,2 @@
 "NSLocalNetworkUsageDescription" = "Το Kinrox χρησιμοποιεί το τοπικό δίκτυο για σύνδεση του τηλεχειριστηρίου iPhone με το Mac.";
+"NSAudioCaptureUsageDescription" = "Το Kinrox ακούει τη μουσική που αναπαράγει, ώστε οι προφυλάξεις οθόνης να κινούνται στον ρυθμό. Ο ήχος μένει σε αυτό το Mac.";

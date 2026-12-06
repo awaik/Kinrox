@@ -56,7 +56,7 @@ struct TrackSelectionView: View {
                             controller.selectedKind == kind ? Palette.glassStrong : .clear,
                             in: RoundedRectangle(cornerRadius: 9))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .accessibilityAddTraits(controller.selectedKind == kind ? .isSelected : [])
                 }
             }
@@ -114,7 +114,8 @@ struct TrackSelectionView: View {
             }.font(KinroxFont.caption).foregroundStyle(Palette.textSecondary)
             HStack {
                 Button(L10n.text("Choose search folder…")) { controller.presentation = .scope }
-                    .buttonStyle(.plain).foregroundStyle(Palette.flame).font(KinroxFont.bodyStrong)
+                    .buttonStyle(.plainFullArea).foregroundStyle(Palette.flame).font(
+                        KinroxFont.bodyStrong)
                 Spacer()
                 IconButton(
                     systemName: "plus",
@@ -169,7 +170,7 @@ struct TrackChoiceRow: View {
             .background(
                 selected ? Palette.glassStrong : .clear, in: RoundedRectangle(cornerRadius: 12))
         }
-        .buttonStyle(.plain).help([title, detail].joined(separator: "\n"))
+        .buttonStyle(.plainFullArea).help([title, detail].joined(separator: "\n"))
         .disabled(pending)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -183,7 +184,7 @@ struct TrackActionButton: View {
             Text(title).font(KinroxFont.bodyStrong).frame(maxWidth: .infinity, minHeight: 40)
                 .foregroundStyle(Palette.textPrimary)
                 .background(Palette.glass, in: RoundedRectangle(cornerRadius: 10))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plainFullArea)
     }
 }
 
@@ -214,7 +215,7 @@ struct TrackStatusView: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
-                    .buttonStyle(.plain).accessibilityLabel(L10n.text("Dismiss"))
+                    .buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Dismiss"))
                 }
             }
         }.font(KinroxFont.caption).foregroundStyle(Palette.textSecondary)

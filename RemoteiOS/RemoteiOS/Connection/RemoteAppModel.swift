@@ -84,6 +84,8 @@ final class RemoteAppModel {
     @ObservationIgnored var receivedAt: TimeInterval = 0
     @ObservationIgnored var frozenPosition: Double = 0
     @ObservationIgnored var tasks: [UUID: Task<Void, Never>] = [:]
+    /// Connection epoch whose Mac was already asked for its screensaver catalog.
+    @ObservationIgnored var screensaverCatalogEpoch: UUID?
     @ObservationIgnored var pending: [UUID: PendingCommand] = [:]
     @ObservationIgnored var volumeTimer: (any RemoteCancellation)?
     @ObservationIgnored var pendingVolume: Double?
@@ -123,12 +125,27 @@ final class RemoteAppModel {
 
     var controlsEnabled: Bool { connectionState == .connected && hasState }
     var supportsScreensavers: Bool { hasState && state.screensaver != nil }
+    /// True when the Mac advertises the multi-visualizer catalog (0.5.14+).
+    var supportsScreensaverCatalog: Bool { supportsScreensavers && state.screensavers != nil }
+    /// Music mode requires the multi-visualizer catalog; older Macs render Matrix inside the
+    /// video view only.
+    var supportsScreensaversForCurrentMode: Bool {
+        state.source == .music ? supportsScreensaverCatalog : supportsScreensavers
+    }
+    /// Screensavers this Mac offers; a Mac without the catalog offers Matrix alone.
+    var screensaverChoices: [Screensaver] {
+        guard supportsScreensavers else { return [] }
+        return state.screensavers?.filter(\.isActive) ?? [.matrix]
+    }
+    var isScreensaverActive: Bool { state.screensaver?.isActive == true }
+    var isLocalMusic: Bool { state.source == .music && state.music?.origin == .local }
     var canNext: Bool { controlsEnabled && state.hasMedia && state.canNext }
     var canPrevious: Bool { controlsEnabled && state.hasMedia && state.canPrevious }
     var position: Double {
         guard controlsEnabled else { return frozenPosition }
         let elapsed =
-            !state.paused && state.hasMedia && state.screensaver != .matrix
+            !state.paused && state.hasMedia
+                && (state.source == .music || !isScreensaverActive)
             ? max(0, scheduler.now - receivedAt) : 0
         return min(state.duration, max(0, state.position + elapsed))
     }

@@ -95,7 +95,6 @@ final class LocalAudioViewModel {
         let selected =
             shuffled && !pinSelected
             ? 0 : available.firstIndex { $0.id == tracks[index].id } ?? 0
-        coordinator?.exitScreensaverForLocalAudioOpen()
         start { player in
             player.tracks = Dictionary(
                 available.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -117,9 +116,7 @@ final class LocalAudioViewModel {
 
     @discardableResult
     func setPaused(_ value: Bool) -> Bool {
-        guard currentTrack != nil, value || coordinator?.blocksLocalAudioTransport != true else {
-            return false
-        }
+        guard currentTrack != nil else { return false }
         if value {
             coordinator?.cancelPending(.localAudio)
             do { try pauseForSourceChange() } catch {
@@ -143,7 +140,6 @@ final class LocalAudioViewModel {
 
     @discardableResult
     func togglePause() -> Bool {
-        guard coordinator?.blocksLocalAudioTransport != true else { return false }
         return setPaused(!paused || loading)
     }
 
@@ -171,9 +167,7 @@ final class LocalAudioViewModel {
 
     @discardableResult
     func seek(_ position: Double) -> Bool {
-        guard currentTrack != nil, position.isFinite, !loading,
-            coordinator?.blocksLocalAudioTransport != true
-        else { return false }
+        guard currentTrack != nil, position.isFinite, !loading else { return false }
         let position = min(max(0, position), duration > 0 ? duration : max(0, position))
         do {
             if loadedToken != nil { try engine?.seek(position) }
@@ -187,7 +181,7 @@ final class LocalAudioViewModel {
 
     @discardableResult
     func next() -> Bool {
-        guard canNext, coordinator?.blocksLocalAudioTransport != true else { return false }
+        guard canNext else { return false }
         start { player in
             guard player.queue.next() != nil else { return }
             try await player.loadCurrent(from: 0)
@@ -197,7 +191,7 @@ final class LocalAudioViewModel {
 
     @discardableResult
     func previous() -> Bool {
-        guard canPrevious, coordinator?.blocksLocalAudioTransport != true else { return false }
+        guard canPrevious else { return false }
         start { player in
             guard player.queue.previous() != nil else { return }
             try await player.loadCurrent(from: 0)
@@ -206,7 +200,6 @@ final class LocalAudioViewModel {
     }
 
     func jump(to id: UUID) {
-        guard coordinator?.blocksLocalAudioTransport != true else { return }
         start { player in
             guard let first = player.queue.upcoming.first?.id else { return }
             guard id == first || player.queue.move(id, before: first), player.queue.next() != nil

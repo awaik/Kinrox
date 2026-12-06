@@ -43,7 +43,7 @@ struct HomeLocalMusicView: View {
                                             session.homeSelectedAlbum == album.id
                                                 ? Palette.flame : .clear))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainFullArea)
                         }
                     }
                 }.scrollIndicators(.never)
@@ -169,7 +169,7 @@ struct LocalTrackTable: View {
                     )
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainFullArea)
                 .accessibilityLabel(track.title)
                 .disabled(track.isOffline)
                 .opacity(track.isOffline ? 0.45 : 1)

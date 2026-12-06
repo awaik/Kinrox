@@ -31,7 +31,7 @@ struct MusicSimilarControl: View {
                 .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hairline))
             }
-            .buttonStyle(.plain).disabled(!store.canStartSimilar)
+            .buttonStyle(.plainFullArea).disabled(!store.canStartSimilar)
             .opacity(store.canStartSimilar ? 1 : 0.4)
         }
     }
@@ -55,13 +55,19 @@ struct MusicSimilarBanner: View {
                         .frame(width: 36, height: 36).contentShape(Rectangle())
                 }
             }
-            Button(L10n.text("Stop")) { store.setSimilar(false) }
-                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                .frame(minWidth: 44, minHeight: 36)
-                .accessibilityLabel(L10n.text("Stop adding similar tracks"))
-                .disabled(store.similarRequestPending)
+            Button {
+                store.setSimilar(false)
+            } label: {
+                Text(L10n.text("Stop"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.textPrimary)
+                    .frame(minWidth: 44, minHeight: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(L10n.text("Stop adding similar tracks"))
+            .disabled(store.similarRequestPending)
         }
-        .buttonStyle(.plain).foregroundStyle(Palette.flame)
+        .buttonStyle(.plainFullArea).foregroundStyle(Palette.flame)
         .padding(.horizontal, 12).frame(maxWidth: .infinity).frame(minHeight: 44)
         .background(Palette.ember.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.flame.opacity(0.4)))
@@ -109,9 +115,14 @@ struct MusicSimilarFeedbackView: View {
             Text(feedback.text).font(.system(size: 13)).foregroundStyle(Palette.textPrimary)
                 .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.updatesFrequently)
-            Button(L10n.text("Undo")) { store.undoHiddenFromSimilar() }
-                .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.flame)
-                .buttonStyle(.plain).frame(minHeight: 32)
+            Button {
+                store.undoHiddenFromSimilar()
+            } label: {
+                Text(L10n.text("Undo"))
+                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.flame)
+                    .frame(minHeight: 32)
+            }
+            .buttonStyle(.plainFullArea)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background(Palette.glass, in: RoundedRectangle(cornerRadius: 10))

@@ -95,7 +95,7 @@ struct GlassIconButton: View {
                 .contentShape(Circle())
                 .kinroxGlass(in: Circle(), interactive: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .disabled(!isEnabled)
         .accessibilityLabel(label)
     }

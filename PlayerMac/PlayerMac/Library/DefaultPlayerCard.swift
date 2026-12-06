@@ -32,7 +32,7 @@ struct DefaultPlayerCard: View {
                             .background(Palette.ember, in: Capsule())
                             .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .disabled(player.isChanging)
                     .opacity(player.isChanging ? 0.6 : 1)
                 }

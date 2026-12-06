@@ -48,7 +48,7 @@ struct HomeVideoLibraryView: View {
                     } label: {
                         HomeVideoCard(card: card, artwork: store.artwork)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainFullArea)
                     .disabled(card.series == nil && card.item.isOffline)
                     .contextMenu {
                         if !card.item.isOffline {
@@ -112,7 +112,7 @@ struct SeriesDetailCard: View {
                         Text(group.title).font(KinroxFont.titleLarge()).lineLimit(2)
                         Spacer()
                         Button(action: close) { Image(systemName: "xmark.circle.fill") }
-                            .buttonStyle(.plain).accessibilityLabel(L10n.text("Close"))
+                            .buttonStyle(.plainFullArea).accessibilityLabel(L10n.text("Close"))
                     }
                     HStack(spacing: 6) {
                         HomeRatingBadge(rating: metadata?.rating)

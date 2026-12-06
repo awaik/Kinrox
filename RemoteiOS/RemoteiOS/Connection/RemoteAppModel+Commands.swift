@@ -20,7 +20,9 @@ extension RemoteAppModel {
                 connectionLost(.invalidMessage)
                 return
             }
-            if self.state.title != state.title || !state.hasMedia || state.screensaver == .matrix {
+            if self.state.title != state.title || !state.hasMedia
+                || (state.source != .music && state.screensaver?.isActive == true)
+            {
                 scrubTarget = nil
             }
             let previous = self.state
@@ -130,7 +132,8 @@ extension RemoteAppModel {
     func previous() { if canPrevious { send(.previous) } }
     func toggleFullscreen() { send(.toggleFullscreen) }
     func setScreensaver(_ value: Screensaver, completion: @escaping (Bool) -> Void) {
-        guard supportsScreensavers else {
+        let allowed = value.isActive ? supportsScreensaversForCurrentMode : supportsScreensavers
+        guard allowed else {
             commandError = L10n.text("Update Kinrox on Mac to use screensavers.")
             completion(false)
             return

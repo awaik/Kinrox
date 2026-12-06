@@ -20,7 +20,7 @@ struct MusicHeart: View {
                 .foregroundStyle(liked ? Palette.ember : Palette.textTertiary)
                 .frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .accessibilityLabel(L10n.format("Favorite: %@", title))
         .accessibilityValue(liked ? L10n.text("On") : L10n.text("Off"))
     }
@@ -52,7 +52,7 @@ struct TrackHeart: View {
                 if labeled { RoundedRectangle(cornerRadius: 8).stroke(Palette.strokeGlass) }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .disabled(!model.canMutate)
         .accessibilityLabel(L10n.format("Favorite: %@", track.title))
         .accessibilityValue(liked ? L10n.text("On") : L10n.text("Off"))
@@ -98,7 +98,7 @@ struct MusicSwitch: View {
             .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hairline))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainFullArea)
         .foregroundStyle(enabled ? Palette.textPrimary : Palette.textSecondary)
         .accessibilityLabel(title)
         .accessibilityValue(value ?? (enabled ? L10n.text("On") : L10n.text("Off")))
@@ -120,7 +120,8 @@ struct MusicActionButton: View {
                     in: RoundedRectangle(cornerRadius: 8)
                 )
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hairline))
+                .contentShape(RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain).foregroundStyle(primary ? Palette.base : Palette.textPrimary)
+        .buttonStyle(.plainFullArea).foregroundStyle(primary ? Palette.base : Palette.textPrimary)
     }
 }

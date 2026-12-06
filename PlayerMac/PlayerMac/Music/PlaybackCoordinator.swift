@@ -36,7 +36,6 @@ final class PlaybackCoordinator {
     func connect(
         video: PlayerViewModel?, music: MusicViewModel, localAudio: LocalAudioViewModel? = nil
     ) {
-        self.video?.beforeStartingMatrix = nil
         self.video?.beforeStartingPlayback = nil
         self.video?.cancelPendingPlayback = nil
         self.video = video
@@ -50,24 +49,6 @@ final class PlaybackCoordinator {
             return true
         }
         video?.cancelPendingPlayback = { [weak self] in self?.cancelPending(.video) }
-        video?.beforeStartingMatrix = { [weak self, weak video] action in
-            guard let self,
-                self.localAudio?.currentTrack != nil || self.pendingSource == .localAudio
-            else {
-                return false
-            }
-            self.cancelPending(.localAudio)
-            self.perform(.video) { [weak self, weak video] in
-                do {
-                    try self?.localAudio?.pauseForSourceChange()
-                    action(true)
-                } catch {
-                    video?.errorMessage = error.localizedDescription
-                    action(false)
-                }
-            }
-            return true
-        }
     }
 
     func start(_ source: Source, action: @escaping @MainActor () async throws -> Void) {
@@ -92,7 +73,6 @@ final class PlaybackCoordinator {
             }
             do {
                 if startsPlayback {
-                    if source == .localAudio, self.blocksLocalAudioTransport { return }
                     if source != .video { try await self.pauseVideo() }
                     if source != .localAudio { try self.localAudio?.pauseForSourceChange() }
                     if source != .music { try await self.music?.pauseForSourceChange() }
@@ -147,13 +127,7 @@ final class PlaybackCoordinator {
 
     func allowsPendingStart(_ source: Source) -> Bool { pendingSource == source }
 
-    var blocksLocalAudioTransport: Bool { video?.isScreensaverEngaged == true }
-
-    var mayAdvanceLocalAudio: Bool {
-        pendingSource == nil && activeSource == .localAudio && !blocksLocalAudioTransport
-    }
-
-    func exitScreensaverForLocalAudioOpen() { video?.stopScreensaver() }
+    var mayAdvanceLocalAudio: Bool { pendingSource == nil && activeSource == .localAudio }
 
     func settle() async { await transition?.value }
 
@@ -173,7 +147,6 @@ final class PlaybackCoordinator {
         nowPlaying = nil
         video?.beforeStartingPlayback = nil
         video?.cancelPendingPlayback = nil
-        video?.beforeStartingMatrix = nil
         let previous = transition
         let closing = Task { [weak self] in
             await previous?.value

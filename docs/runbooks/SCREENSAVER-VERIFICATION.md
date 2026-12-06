@@ -1,4 +1,87 @@
-# Matrix Screensaver
+# Screensaver Verification
+
+## Music-reactive screensavers — 2026-12-06
+
+Owner request 2026-12-06: keep Matrix but make it volumetric, cheerful and anime-coloured,
+add five stylish fractals that move with the music, and let the screensaver button show a
+picker that starts the chosen screensaver. Design:
+[Figma page 19](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=361-304).
+
+### Behavior
+
+- Catalog: Matrix, Aurora, Bloom, Kaleidoscope, Nebula, Bubbles
+  (`Screensaver.catalog`). Each is a Metal fragment shader in
+  `Shared/Screensavers/Shaders/`, compiled at runtime from the bundled source folder
+  (Xcode 26 has no Metal Toolchain installed), cached per pipeline.
+- Entry points: a `sparkles.tv` button in the video controls bar, the Home titlebar,
+  the music deck (hidden in the compact deck), and the **Screensaver** menu with one
+  item per kind plus **Exit Screensaver**. The picker shows real renders; one click starts.
+- A playing movie pauses first; activation still waits for the mpv pause event with the
+  five-second timeout. Music (Spotify through Soloist and local audio) keeps playing and
+  stays controllable from the Mac, media keys and the remote. Switching kinds while one
+  runs is immediate. Esc and the one-shot three-second hint are unchanged.
+- Audio: `SystemAudioTap` creates a private Core Audio process tap
+  (`CATapDescription(stereoMixdownOfProcesses:)`, macOS 14.2+) on Kinrox and its
+  direct children with the same uid (Soloist), plus a private aggregate device on the
+  default output. Other apps are not heard; nothing is recorded, stored or sent.
+  `AudioSpectrumAnalyzer` (vDSP FFT 1024/512) produces bass, mid, treble, energy and
+  beats; `ScreensaverMotion` smooths them into shader uniforms. The tap runs only while
+  a screensaver is visible. macOS asks once for system audio recording
+  (`NSAudioCaptureUsageDescription`); if music is audible for five seconds and the tap
+  delivers only zeros, an inline hint links to Privacy & Security. Without audio the
+  visuals keep a calm idle motion.
+- Rendering: `ScreensaverMetalView` (MTKView) draws a full-screen triangle at a per-kind
+  render scale (Matrix 1, Bloom 0.75, Kaleidoscope/Bubbles 0.8, Aurora/Nebula 0.5), caps
+  the longer edge at 3840 px and pauses while the window is occluded.
+- Protocol: remotes declaring `screensavers.v2` in `requestState.features` receive every
+  kind and `state.screensavers`; others see any active kind as `matrix`. The iPhone picker
+  shows the same stills in a two-column grid with one Start/Turn Off action; the music
+  remote has a Screensavers row that opens it. An older Mac offers Matrix alone.
+
+### Verification — 2026-12-06
+
+Environment: macOS 26.5.2, Xcode 26.5, Apple M1 Max.
+
+| Check | Result |
+|---|---|
+| `swift test --package-path Packages/RemoteProtocol` | 141 tests passed, including picker projection and catalog validation |
+| Full `PlayerMac` test suite | 456 tests in 84 suites passed |
+| `ButtonHitAreaTests` (real AppKit mouse events) | Screensaver titlebar and deck buttons take clicks at their corners and edges; `.plainFullArea` and `PressScaleStyle` cover empty label space; a `.plain` control ignores it. See AGENTS.md Section 9, rule 12 |
+| `RemoteiOS` `build-for-testing`, `generic/platform=iOS`, unsigned | Passed; device test run pending (rule 11) |
+| `python3 Scripts/check-localization.py` | 30 locales, 529 UI keys |
+| `swift-format lint --strict` on PlayerMac, RemoteiOS, Packages, Shared | Passed |
+| Live process tap (verification tool, own process, tap muted, −40 dB test kicks at 120 bpm) | Capturing at 48 kHz stereo float; bass peaks 0.7–1.0, 2 beats/s detected |
+| Tap + analysis CPU (same tool, 7.6 s including playback) | 0.12 s CPU (≈1.6% of one core), peak footprint 7.0 MiB |
+
+GPU time per frame, 120 frames after warm-up, music-level uniforms:
+
+| Screensaver | 3024×1964 display, median / p95 | 3840×2160 display, median / p95 |
+|---|---|---|
+| Matrix | 1.26 / 1.36 ms | 1.75 / 1.86 ms |
+| Aurora | 0.60 / 0.68 ms | 0.82 / 0.91 ms |
+| Bloom | 0.23 / 0.36 ms | 0.31 / 0.34 ms |
+| Kaleidoscope | 0.40 / 0.46 ms | 0.55 / 0.62 ms |
+| Nebula | 1.25 / 1.36 ms | 1.70 / 1.91 ms |
+| Bubbles | 0.27 / 0.35 ms | 0.36 / 0.45 ms |
+
+The live-tap check found and fixed two analyzer issues: the first hops after a tap opens
+can carry a click that pinned the adaptive peaks for seconds (now eight warm-up hops are
+ignored), and peaks decayed too slowly for quiet music (now they halve in about 1.5 s).
+
+### Validation boundaries
+
+- Not yet run: the full Kinrox app with the screensaver visible over real Spotify/Soloist
+  and local music, including the macOS permission prompt, whole-app CPU/GPU/memory, and
+  output-device switching. The owner's installed Kinrox was running, so a second Debug
+  instance was not launched.
+- RemoteiOS tests and UI need the physical iPhone (rule 11).
+- Spotify Developer Policy forbids synchronizing Spotify recordings with visual media
+  (ads, films, videos, slideshows); a local, non-recorded visualizer is not named there.
+  Owner decision 2026-12-06: ship visuals that react to Spotify audio played through Soloist.
+
+---
+
+## Matrix Screensaver — 2026-10-29 (history)
 
 Implemented 2026-10-29 after owner approval of
 [Figma page 07](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=63-304).

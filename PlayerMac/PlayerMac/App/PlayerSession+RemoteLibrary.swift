@@ -111,7 +111,6 @@ extension PlayerSession {
         case .localMusic:
             guard localAudio.currentTrack != nil else { return .noMedia }
             if model == nil { ensurePlayer() }
-            model?.stopScreensaver()
             if localAudio.paused && !localAudio.loading {
                 return localAudio.setPaused(false) ? nil : .internal
             }
@@ -120,7 +119,6 @@ extension PlayerSession {
             guard music.currentTrack != nil, music.acceptsPlayback else { return .noMedia }
             if music.paused, !music.allows("resuming") { return .invalidPayload }
             if model == nil { ensurePlayer() }
-            model?.stopScreensaver()
             if music.paused {
                 music.setPaused(false)
             }

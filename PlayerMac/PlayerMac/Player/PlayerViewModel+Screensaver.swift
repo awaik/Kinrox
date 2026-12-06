@@ -1,41 +1,49 @@
 import Foundation
+import RemoteProtocol
 
 extension PlayerViewModel {
-    /// Only expose the animation after mpv confirms the pause; preserve position and fullscreen.
+    /// Shows `kind` once mpv confirms the movie is paused; keeps position and fullscreen.
+    /// Music keeps playing: every screensaver moves to it. Switching between running
+    /// screensavers is immediate.
     @discardableResult
-    func startMatrix(completion: ((Bool) -> Void)? = nil) -> Bool {
-        guard !isClosing, !isLoading else {
+    func startScreensaver(_ kind: Screensaver, completion: ((Bool) -> Void)? = nil) -> Bool {
+        guard kind.isActive, !isClosing, !isLoading else {
             completion?(false)
             return false
         }
-        if screensaver == .matrix {
+        if screensaver.isActive {
+            if screensaver != kind {
+                screensaver = kind
+                screensaverPresentation.start()
+                notifyPlayback()
+            }
             completion?(true)
             return true
         }
+        if isStartingScreensaver {
+            if pendingScreensaver == kind {
+                if let completion { screensaverStartCompletions.append(completion) }
+                return true
+            }
+            let superseded = takeScreensaverStartCompletions()
+            pendingScreensaver = kind
+            if let completion { screensaverStartCompletions.append(completion) }
+            for previous in superseded { previous(false) }
+            return true
+        }
+        pendingScreensaver = kind
         if let completion { screensaverStartCompletions.append(completion) }
-        guard !isStartingScreensaver else { return true }
         isStartingScreensaver = true
         cancelEOFRefresh()
         isStartingHome = false
-        setShowingHome(false)
         isShowingConnectPhone = false
         trackController.presentation = nil
-        let preparation = UUID()
-        screensaverPreparation = preparation
-        if beforeStartingMatrix?({ [weak self] paused in
-            guard let self, self.screensaverPreparation == preparation else { return }
-            self.screensaverPreparation = nil
-            if paused { _ = self.waitForMatrixPause() } else { self.stopScreensaver() }
-        }) == true {
-            return true
-        }
-        screensaverPreparation = nil
-        return waitForMatrixPause()
+        return waitForScreensaverPause()
     }
 
-    private func waitForMatrixPause() -> Bool {
+    private func waitForScreensaverPause() -> Bool {
         if !hasMedia || (paused && requestedPause != false) {
-            activateMatrix()
+            activateScreensaver()
             return true
         }
         guard setPaused(true) else {
@@ -51,11 +59,11 @@ extension PlayerViewModel {
         return true
     }
 
-    func activateMatrix() {
+    func activateScreensaver() {
         screensaverPauseTask?.cancel()
         screensaverPauseTask = nil
         isStartingScreensaver = false
-        screensaver = .matrix
+        screensaver = pendingScreensaver.isActive ? pendingScreensaver : .matrix
         screensaverPresentation.start()
         let completions = takeScreensaverStartCompletions()
         notifyPlayback()
@@ -67,7 +75,6 @@ extension PlayerViewModel {
         screensaverPauseTask?.cancel()
         screensaverPauseTask = nil
         let changed = isScreensaverEngaged
-        screensaverPreparation = nil
         isStartingScreensaver = false
         screensaver = .off
         screensaverPresentation.stop()

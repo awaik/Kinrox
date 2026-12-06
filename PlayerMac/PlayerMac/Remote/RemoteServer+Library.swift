@@ -53,9 +53,6 @@ extension RemoteServer {
                 player: player, ids: libraryBridge.ids, serverName: serverName,
                 libraryRevision: { [weak libraryBridge] in
                     libraryBridge?.libraryRevision ?? UUID()
-                },
-                isScreensaverEngaged: { [weak self] in
-                    self?.model?.isScreensaverEngaged == true
                 })
             bridge.changed = { [weak self] in
                 guard let self else { return }
@@ -71,16 +68,23 @@ extension RemoteServer {
     }
 
     func projectedState(_ canonical: PlayerState, for connectionId: UUID) -> PlayerState {
-        if connectionFeatures[connectionId]?.contains(Self.libraryFeature) == true {
-            return canonical
+        let features = connectionFeatures[connectionId] ?? []
+        var projected = canonical
+        // Older remotes decode only off/matrix and know nothing about the catalog.
+        if features.contains(Screensaver.pickerFeature) {
+            projected.screensavers = Screensaver.catalog
+        } else {
+            projected.screensaver = canonical.screensaver?.legacy
+            projected.screensavers = nil
         }
-        guard canonical.source == .music, canonical.music?.origin == .local else {
-            return canonical
-        }
-        var legacy = canonical
-        legacy.source = .video
-        legacy.music = nil
-        return legacy
+        let supportsLocalMusic =
+            features.contains(Self.libraryFeature) || features.contains(MusicState.localFeature)
+        guard !supportsLocalMusic, canonical.source == .music,
+            canonical.music?.origin == .local
+        else { return projected }
+        projected.source = .video
+        projected.music = nil
+        return projected
     }
 
     func broadcastState(_ canonical: PlayerState, force: Bool) {
@@ -97,7 +101,7 @@ extension RemoteServer {
         switch message {
         case .requestState(_, let request):
             if let features = request.features {
-                connectionFeatures[id] = Set(features)
+                connectionFeatures[id, default: []].formUnion(features)
             }
             let projected = projectedState(snapshot, for: id)
             lastSentState[id] = projected

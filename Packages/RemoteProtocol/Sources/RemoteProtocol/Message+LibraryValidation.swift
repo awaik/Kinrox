@@ -15,7 +15,11 @@ extension Message {
         case .state(_, let state):
             let libraryValid = state.library.map(Self.validLibraryState) ?? true
             let sourcesValid = state.sources.map(Self.validSources) ?? true
-            valid = libraryValid && sourcesValid
+            let screensaversValid =
+                state.screensavers.map {
+                    $0.count <= 16 && Set($0).count == $0.count && !$0.contains(.off)
+                } ?? true
+            valid = libraryValid && sourcesValid && screensaversValid
         case .requestLibrary(_, let request):
             valid =
                 (0...100_000).contains(request.offset)

@@ -66,8 +66,8 @@ struct RemoteView: View {
             .toolbar { ToolbarItem(placement: .principal) { header } }
             .onChange(of: state.screensaver, initial: true) { _, new in
                 // Observe on the visible destination: SwiftUI may suspend updates
-                // to the remote beneath it. Active Matrix occupies the remote itself.
-                if new == .matrix { showsScreensavers = false }
+                // to the remote beneath it. An active screensaver occupies the remote.
+                if new?.isActive == true { showsScreensavers = false }
             }
         }
         .alert(
@@ -81,6 +81,7 @@ struct RemoteView: View {
             Text(store.commandError ?? "")
         }
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .task(id: store.controlsEnabled) { store.requestScreensaverCatalog() }
         #if DEBUG
             .task {
                 if store.isDemo, UserDefaults.standard.string(forKey: "KinroxScreen") == "recents" {
@@ -113,7 +114,7 @@ struct RemoteView: View {
 
     @ViewBuilder
     private func content(position: Double) -> some View {
-        if state.screensaver == .matrix {
+        if state.screensaver?.isActive == true {
             ScreensaverControls(store: store)
         } else if state.hasMedia {
             controls(position: position)
@@ -237,6 +238,7 @@ struct RemoteView: View {
             .kinroxGlass(in: Capsule(), interactive: true)
         }
         .buttonStyle(PressableStyle())
+        .task(id: store.controlsEnabled) { store.requestScreensaverCatalog() }
     }
 
     private var transport: some View {
@@ -277,10 +279,12 @@ struct RemoteView: View {
     }
 }
 
-/// Slight compression on press.
+/// Slight compression on press. The whole label frame takes taps (AGENTS.md Section 9,
+/// "Button hit areas").
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.93 : 1)
             .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }
