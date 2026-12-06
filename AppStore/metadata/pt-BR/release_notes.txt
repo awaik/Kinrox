@@ -1,2 +1,2 @@
-Conexão mais estável com o seu Mac: corrigido um problema em que atualizações da rede local podiam encerrar uma sessão ativa.
-Compatibilidade do protocolo atualizada para as versões mais recentes do Kinrox para Mac.
+Escolha entre seis protetores de tela que se movem com a sua música, para filmes e músicas. Requer o Kinrox 0.5.14 ou posterior no Mac.
+A música local do seu Mac mantém os controles de música enquanto um protetor de tela está ativo.

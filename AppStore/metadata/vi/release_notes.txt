@@ -1,2 +1,2 @@
-Kết nối ổn định hơn với máy Mac: đã khắc phục sự cố khiến các cập nhật mạng cục bộ có thể làm gián đoạn phiên điều khiển đang hoạt động.
-Cập nhật khả năng tương thích giao thức điều khiển cho các phiên bản Kinrox cho Mac mới nhất.
+Chọn một trong sáu trình bảo vệ màn hình chuyển động theo nhạc, cho cả phim và nhạc. Cần Kinrox 0.5.14 trở lên trên Mac.
+Nhạc cục bộ từ Mac vẫn giữ các nút điều khiển nhạc khi trình bảo vệ màn hình đang chạy.

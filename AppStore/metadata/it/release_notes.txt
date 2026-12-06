@@ -1,2 +1,2 @@
-Connessione più stabile al tuo Mac: risolto un problema per cui gli aggiornamenti della rete locale potevano interrompere una sessione attiva.
-Compatibilità del protocollo aggiornata per le versioni più recenti di Kinrox per Mac.
+Scegli tra sei salvaschermo che si muovono con la musica, sia per i film sia per la musica. Richiede Kinrox 0.5.14 o successivo sul Mac.
+La musica locale del Mac mantiene i controlli musicali mentre è attivo un salvaschermo.

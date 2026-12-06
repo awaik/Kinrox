@@ -1,2 +1,2 @@
-Stabilare anslutning till din Mac: åtgärdade ett problem där uppdateringar i det lokala nätverket kunde avbryta en aktiv session.
-Uppdaterad protokollkompatibilitet för de senaste versionerna av Kinrox för Mac.
+Välj bland sex skärmsläckare som rör sig till musiken, både för filmer och musik. Kräver Kinrox 0.5.14 eller senare på Mac.
+Lokal musik från din Mac behåller musikreglagen medan en skärmsläckare visas.

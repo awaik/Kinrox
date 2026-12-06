@@ -1,5 +1,3 @@
-Demo video (physical iPhone with the Mac, initial pairing and full workflow): <DEMO_VIDEO_URL>
-
 Kinrox Remote is a companion remote for the free Kinrox video and music player on Mac. It does not play or stream video or music on iPhone; it only controls what plays on the Mac. It uses the local network only; there is no cloud account, subscription, advertising SDK or analytics service.
 
 You can inspect the interface without a Mac:
@@ -13,12 +11,13 @@ You can inspect the interface without a Mac:
 
 For real functionality:
 
-1. Download the signed Kinrox Mac player from https://github.com/awaik/Kinrox/releases/download/v0.5.9/Kinrox-0.5.9-arm64.dmg and launch it on a Mac with Apple Silicon running macOS 14 or later. The download is public and free.
+1. Download the signed Kinrox Mac player from https://github.com/awaik/Kinrox/releases/download/v0.5.14/Kinrox-0.5.14-arm64.dmg and launch it on a Mac with Apple Silicon running macOS 14 or later. The download is public and free.
 2. Keep Mac and iPhone on the same normal local network. Allow Local Network access on both devices; guest-network client isolation must be disabled for the devices to reach each other.
 3. Enable the remote in the Mac player's settings and open Connect iPhone.
 4. On iPhone, select the Mac and enter the six-digit code currently shown by that Mac. Codes expire after two minutes; request a new one if necessary.
 5. Open an owned local MP4 or MKV on the Mac. Pause, seek, change volume, switch fullscreen, and open an available file from Recents using the iPhone.
 6. Next/Previous navigate video files in the current Mac folder. An unavailable recent file cannot be opened.
 7. Lock Screen controls: with a Mac selected and media open, lock the iPhone. A Live Activity card shows pause, back/forward 10 seconds (video) or previous/next (music) and volume. A press briefly reconnects to the Mac over the local network and sends that one command. The card can be turned off in Settings > Lock Screen controls.
+8. Screensavers: with a video or music playing on the Mac, tap the screensaver button on iPhone and choose one of six screensavers. The Mac shows it full window; a movie pauses first, music keeps playing and stays controllable. Choose Stop to return. The demo shows the same picker.
 
 The demo uses fictional filenames and no network. The live mode uses Network.framework and Apple CryptoKit to protect pairing and control messages. No account deletion flow applies because no user account is created.

@@ -255,13 +255,14 @@ platform :ios do
     )
   end
 
-  desc "Submit the processed build for review with manual release"
-  lane :submit do
+  desc "Submit the processed build for review; manual release unless automatic_release:true"
+  lane :submit do |options = {}|
     ensure_review_contact!
     upload_to_app_store(**kinrox_delivery_options.merge(
       # Metadata delivery runs precheck; the verify lane reads back the final kit.
       skip_binary_upload: true, skip_screenshots: true, skip_metadata: true,
       run_precheck_before_submit: false,
+      automatic_release: [true, "true"].include?(options[:automatic_release]),
       build_number: kinrox_build, submit_for_review: true
     ))
   end

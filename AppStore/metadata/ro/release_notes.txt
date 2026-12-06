@@ -1,2 +1,2 @@
-Conexiune mai stabilă cu Mac-ul tău: am remediat o problemă prin care actualizările rețelei locale puteau întrerupe o sesiune activă.
-Compatibilitate actualizată a protocolului pentru cele mai recente versiuni Kinrox pentru Mac.
+Alege dintre șase screensavere care se mișcă după muzică, atât pentru filme, cât și pentru muzică. Necesită Kinrox 0.5.14 sau mai nou pe Mac.
+Muzica locală de pe Mac își păstrează comenzile muzicale cât timp rulează un screensaver.

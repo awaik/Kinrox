@@ -34,7 +34,7 @@ class FastfileHarness
   def desc(*) = nil
   def platform(*) = yield
   def lane(name, &block) = define_singleton_method(name, &block)
-  def run(name = :build) = public_send(name)
+  def run(name = :build, options = nil) = options ? public_send(name, options) : public_send(name)
 
   def sh(command)
     @events << [:generate, command]

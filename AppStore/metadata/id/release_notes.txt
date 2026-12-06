@@ -1,2 +1,2 @@
-Koneksi lebih stabil ke Mac Anda: memperbaiki masalah saat pembaruan jaringan lokal dapat memutus sesi remote yang aktif.
-Kompatibilitas protokol remote diperbarui untuk versi terbaru Kinrox untuk Mac.
+Pilih dari enam screensaver yang bergerak mengikuti musik, untuk film maupun musik. Memerlukan Kinrox 0.5.14 atau yang lebih baru di Mac.
+Musik lokal dari Mac tetap memiliki kontrol musik saat screensaver berjalan.

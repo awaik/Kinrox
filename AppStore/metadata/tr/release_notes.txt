@@ -1,2 +1,2 @@
-Mac'inizle daha kararlı bağlantı: yerel ağ güncellemelerinin etkin bir kumanda oturumunu kesmesine yol açabilen sorun giderildi.
-En yeni Kinrox for Mac sürümleri için kumanda protokolü uyumluluğu güncellendi.
+Müziğinle birlikte hareket eden altı ekran koruyucudan birini seç; filmler ve müzik için. Mac'te Kinrox 0.5.14 veya üstü gerekir.
+Mac'teki yerel müzik, ekran koruyucu çalışırken müzik denetimlerini korur.

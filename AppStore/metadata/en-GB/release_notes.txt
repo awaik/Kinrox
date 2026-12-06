@@ -1,2 +1,2 @@
-Steadier connection to your Mac: fixed an issue where local network updates could drop an active remote session.
-Updated remote protocol compatibility for the latest Kinrox for Mac releases.
+Choose from six screensavers that move with your music, for movies and music alike. Requires Kinrox 0.5.14 or later on Mac.
+Local music from your Mac keeps its music controls while a screensaver runs.

@@ -1,2 +1,2 @@
-Stabilniejsze połączenie z Makiem: naprawiono problem, w którym aktualizacje sieci lokalnej mogły przerywać aktywną sesję pilota.
-Zaktualizowano zgodność protokołu pilota z najnowszymi wersjami Kinrox dla Maca.
+Wybierz jeden z sześciu wygaszaczy ekranu, które poruszają się w rytm muzyki – do filmów i muzyki. Wymaga Kinrox 0.5.14 lub nowszego na Macu.
+Lokalna muzyka z Maca zachowuje sterowanie muzyką, gdy działa wygaszacz.

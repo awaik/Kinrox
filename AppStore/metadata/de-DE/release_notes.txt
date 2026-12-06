@@ -1,2 +1,2 @@
-Stabilere Verbindung zu deinem Mac: Ein Problem wurde behoben, bei dem Änderungen im lokalen Netzwerk eine aktive Sitzung trennen konnten.
-Aktualisierte Protokollkompatibilität für die neuesten Versionen von Kinrox für Mac.
+Wähle aus sechs Bildschirmschonern, die sich zur Musik bewegen – für Filme wie für Musik. Erfordert Kinrox 0.5.14 oder neuer auf dem Mac.
+Lokale Musik vom Mac behält ihre Musiksteuerung, während ein Bildschirmschoner läuft.

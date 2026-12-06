@@ -1,2 +1,2 @@
-Stabielere verbinding met je Mac: een probleem opgelost waarbij updates in het lokale netwerk een actieve sessie konden verbreken.
-Bijgewerkte protocolcompatibiliteit voor de nieuwste versies van Kinrox voor Mac.
+Kies uit zes schermbeveiligingen die meebewegen met je muziek, voor films én muziek. Vereist Kinrox 0.5.14 of nieuwer op de Mac.
+Lokale muziek van je Mac houdt de muziekbediening terwijl een schermbeveiliging draait.

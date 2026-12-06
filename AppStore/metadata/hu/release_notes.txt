@@ -1,2 +1,2 @@
-Stabilabb kapcsolat a Mac géppel: javítottunk egy hibát, amely miatt a helyi hálózati frissítések megszakíthatták az aktív munkamenetet.
-Frissítettük a távirányító-protokoll kompatibilitását a legújabb Kinrox for Mac verziókhoz.
+Válassz hat képernyővédő közül, amelyek a zenével együtt mozognak – filmekhez és zenéhez is. Kinrox 0.5.14 vagy újabb szükséges a Macen.
+A Mac helyi zenéje képernyővédő közben is megtartja a zenevezérlőket.

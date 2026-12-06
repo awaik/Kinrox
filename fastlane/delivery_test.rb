@@ -53,6 +53,19 @@ class DeliveryLaneTest < Minitest::Test
     assert_contact_rejected(:submit)
   end
 
+  def test_submit_defaults_to_manual_release
+    write_contact
+    @lane.run(:submit)
+    assert_equal(false, @lane.upload_options.fetch(:automatic_release))
+    assert_equal(true, @lane.upload_options.fetch(:submit_for_review))
+  end
+
+  def test_submit_accepts_automatic_release_option
+    write_contact
+    @lane.run(:submit, { automatic_release: "true" })
+    assert_equal(true, @lane.upload_options.fetch(:automatic_release))
+  end
+
   def test_metadata_sends_valid_contact_and_complete_screenshots
     write_contact
     @lane.run(:metadata)

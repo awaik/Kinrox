@@ -1,2 +1,2 @@
-Connexion plus stable à votre Mac : correction d'un problème où des mises à jour du réseau local pouvaient interrompre une session active.
-Compatibilité du protocole mise à jour pour les dernières versions de Kinrox pour Mac.
+Choisissez parmi six économiseurs d’écran qui bougent au rythme de la musique, pour les films comme pour la musique. Nécessite Kinrox 0.5.14 ou version ultérieure sur Mac.
+La musique locale de votre Mac conserve ses commandes musicales pendant l’économiseur d’écran.
