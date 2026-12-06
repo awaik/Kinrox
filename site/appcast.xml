@@ -6,6 +6,21 @@
     <description>Kinrox for Mac releases. Sparkle reads this feed; it sends no identifiers.</description>
     <language>en</language>
     <item>
+      <title>Kinrox 0.5.14</title>
+      <pubDate>Sun, 06 Dec 2026 12:51:17 +0000</pubDate>
+      <sparkle:version>24</sparkle:version>
+      <sparkle:shortVersionString>0.5.14</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <sparkle:fullReleaseNotesLink>https://github.com/awaik/Kinrox/releases/tag/v0.5.14</sparkle:fullReleaseNotesLink>
+      <description>&lt;p&gt;Mac player release for Apple Silicon (arm64), macOS 14 or newer.&lt;/p&gt;
+&lt;h3&gt;What's New&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;b&gt;Six music-reactive screensavers.&lt;/b&gt; Matrix is now a volumetric, brightly coloured anime-style code rain, joined by five fractals: Aurora, Bloom, Kaleidoscope, Nebula and Bubbles. They move with the music you play in Kinrox, including Spotify and local music.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pick a screensaver anywhere.&lt;/b&gt; A screensaver button in the video controls, the Home title bar and the music deck, plus the &lt;code&gt;Screensaver&lt;/code&gt; menu, opens a picker with live previews; choosing one starts it. A movie pauses first; music keeps playing and stays controllable with the keyboard and the remote. Esc exits.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Private, on-device audio analysis.&lt;/b&gt; The visuals listen only to Kinrox's own sound (its player and Soloist). macOS asks once for "System Audio Recording" permission; nothing is recorded, stored or sent. If you decline, the screensavers keep their idle motion. Capture stops while a screensaver is hidden, minimised or shown as a still frame with Reduce Motion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pairing stays visible.&lt;/b&gt; A new iPhone pairing code now appears above a running screensaver.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Easier to hit buttons.&lt;/b&gt; Buttons respond across their whole visible area.&lt;/li&gt;&lt;li&gt;&lt;b&gt;iPhone remote.&lt;/b&gt; The remote can choose any of the six screensavers from video or music, and local music keeps its music controls under a screensaver. Older Kinrox Remote versions keep working and see Matrix. The matching Kinrox Remote update arrives through the App Store.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Requirements and Notes&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;macOS 14.0 or newer on Apple Silicon (arm64). Music-reactive visuals need macOS 14.2 or newer; on 14.0–14.1 the screensavers show their idle motion.&lt;/li&gt;&lt;li&gt;Standalone Spotify playback continues to use separately downloaded Spotify Soloist, with Spotify.app fully closed. Spotify Premium, your own Client ID, a Soloist API key and one-time phone pairing are required; Soloist is not bundled with Kinrox.&lt;/li&gt;&lt;li&gt;Runtime verification is limited to macOS 26.5.2 (Apple Silicon). Minimum-OS metadata is checked for bundled binaries; no separate macOS 14 runtime test was performed.&lt;/li&gt;&lt;li&gt;Automated checks, measurements, notarization and mounted-app evidence are recorded in &lt;a href="https://github.com/awaik/Kinrox/blob/v0.5.14/docs/runbooks/0.5.14-VERIFICATION.md"&gt;Mac 0.5.14 Verification&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;To install manually, open &lt;code&gt;Kinrox-0.5.14-arm64.dmg&lt;/code&gt; and drag &lt;code&gt;Kinrox.app&lt;/code&gt; to &lt;code&gt;Applications&lt;/code&gt;. Existing installations of Kinrox 0.3.0 or newer can also update through &lt;code&gt;Kinrox → Check for Updates…&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Kinrox-0.5.14-dependency-sources.tar.gz&lt;/code&gt; contains corresponding sources, build recipes, patches and license texts for bundled open-source libraries. &lt;code&gt;SHA256SUMS.txt&lt;/code&gt; lists release-asset checksums.&lt;/li&gt;&lt;/ul&gt;</description>
+      <enclosure url="https://github.com/awaik/Kinrox/releases/download/v0.5.14/Kinrox-0.5.14-arm64.dmg" length="34842722" type="application/octet-stream" sparkle:edSignature="9/VvIbw5Fyn6U84aCNkMWmNrJ2A67VR+pQf+SGfEnNs8gWVKBnTK18CvTi4WpK3OXtQmSLRpsK+CXD7vMMcdDw==" />
+    </item>
+    <item>
       <title>Kinrox 0.5.13</title>
       <pubDate>Tue, 24 Nov 2026 09:08:06 +0000</pubDate>
       <sparkle:version>23</sparkle:version>
