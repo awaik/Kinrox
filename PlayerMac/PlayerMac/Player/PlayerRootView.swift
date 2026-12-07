@@ -17,6 +17,9 @@ struct PlayerRootView: View {
     let modeChanged: (AppMode) -> Void
 
     var body: some View {
+        // Under a screensaver nothing below may hold keyboard focus: AppKit draws the focus
+        // ring above every layer, and Space or Tab would reach the hidden control.
+        let covered = video.model.screensaver.isActive
         ZStack {
             VStack(spacing: 0) {
                 if !video.model.isFullscreen {
@@ -64,8 +67,14 @@ struct PlayerRootView: View {
                 video.videoMode(session.mode == .video)
             }.opacity(session.mode == .video ? 1 : 0)
                 .allowsHitTesting(session.mode == .video).accessibilityHidden(
-                    session.mode != .video)
-            if session.mode == .music { MusicView(session: session, model: session.music) }
+                    session.mode != .video || covered
+                )
+                .disabled(covered).focusEffectDisabled(covered)
+            if session.mode == .music {
+                MusicView(session: session, model: session.music)
+                    .accessibilityHidden(covered)
+                    .disabled(covered).focusEffectDisabled(covered)
+            }
             if video.model.screensaver.isActive {
                 ScreensaverOverlayView(model: video.model, audio: session.screensaverAudio)
             }
