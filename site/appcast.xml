@@ -6,6 +6,21 @@
     <description>Kinrox for Mac releases. Sparkle reads this feed; it sends no identifiers.</description>
     <language>en</language>
     <item>
+      <title>Kinrox 0.5.15</title>
+      <pubDate>Mon, 07 Dec 2026 03:29:55 +0000</pubDate>
+      <sparkle:version>25</sparkle:version>
+      <sparkle:shortVersionString>0.5.15</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <sparkle:fullReleaseNotesLink>https://github.com/awaik/Kinrox/releases/tag/v0.5.15</sparkle:fullReleaseNotesLink>
+      <description>&lt;p&gt;Mac player release for Apple Silicon (arm64), macOS 14 or newer.&lt;/p&gt;
+&lt;h3&gt;What's New&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;b&gt;Screensavers that dance, not twitch.&lt;/b&gt; All six music-reactive screensavers were reworked for smooth motion. Shapes now swell and sway with the beat through a soft, rounded pulse, while quick changes in the music only touch the light, so nothing shakes or jumps. Between beats the picture keeps breathing in the song's tempo.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Up to 120 frames per second.&lt;/b&gt; Screensavers follow your display's refresh rate, including ProMotion displays, and keep steady timing when the window moves between screens.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Matrix under water.&lt;/b&gt; The code rain now floats on layers of water: slow crossing waves bend and rock the columns, crests rise from the depths toward you, and the glyphs fall two to three times slower and change with a soft cross-fade. A soap-bubble lens drifts across the screen, swells with the music and sends a ripple ring out on every beat.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fuller, silkier fractals.&lt;/b&gt; Aurora's curtains now fill the whole screen and leap with the beat. Aurora, Kaleidoscope and Nebula leave silky light trails. Kaleidoscope, Nebula and Bubbles zoom, turn and fold with the music instead of only flashing.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Better beat detection.&lt;/b&gt; Beats are found reliably in dense mixes and after quiet gaps between drum hits, and slow songs are no longer tracked at double speed.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Requirements and Notes&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;macOS 14.0 or newer on Apple Silicon (arm64). Music-reactive visuals need macOS 14.2 or newer; on 14.0–14.1 the screensavers show their idle motion.&lt;/li&gt;&lt;li&gt;The remote protocol is unchanged. Kinrox Remote 0.2.4 and older versions keep working with this release.&lt;/li&gt;&lt;li&gt;Standalone Spotify playback continues to use separately downloaded Spotify Soloist, with Spotify.app fully closed. Spotify Premium, your own Client ID, a Soloist API key and one-time phone pairing are required; Soloist is not bundled with Kinrox.&lt;/li&gt;&lt;li&gt;Runtime verification is limited to macOS 26.5.2 (Apple Silicon). Minimum-OS metadata is checked for bundled binaries; no separate macOS 14 runtime test was performed.&lt;/li&gt;&lt;li&gt;Automated checks, measurements, notarization and mounted-app evidence are recorded in &lt;a href="https://github.com/awaik/Kinrox/blob/v0.5.15/docs/runbooks/0.5.15-VERIFICATION.md"&gt;Mac 0.5.15 Verification&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;To install manually, open &lt;code&gt;Kinrox-0.5.15-arm64.dmg&lt;/code&gt; and drag &lt;code&gt;Kinrox.app&lt;/code&gt; to &lt;code&gt;Applications&lt;/code&gt;. Existing installations of Kinrox 0.3.0 or newer can also update through &lt;code&gt;Kinrox → Check for Updates…&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Kinrox-0.5.15-dependency-sources.tar.gz&lt;/code&gt; contains corresponding sources, build recipes, patches and license texts for bundled open-source libraries. &lt;code&gt;SHA256SUMS.txt&lt;/code&gt; lists release-asset checksums.&lt;/li&gt;&lt;/ul&gt;</description>
+      <enclosure url="https://github.com/awaik/Kinrox/releases/download/v0.5.15/Kinrox-0.5.15-arm64.dmg" length="34884264" type="application/octet-stream" sparkle:edSignature="4BhzWsCfK0AI/YLVP73cO7yx/t3EgDYsWK5cKc2cBfkUout/vabJB2WO39IQrOkHR918w7KHjVDsFLK9CBfRCA==" />
+    </item>
+    <item>
       <title>Kinrox 0.5.14</title>
       <pubDate>Sun, 06 Dec 2026 12:51:17 +0000</pubDate>
       <sparkle:version>24</sparkle:version>
