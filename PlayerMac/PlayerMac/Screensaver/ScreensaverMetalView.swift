@@ -29,10 +29,53 @@ struct ScreensaverSurface: NSViewRepresentable {
     }
 }
 
+/// Tracks frame steps snapped to whole display refreshes while carrying the fractional
+/// remainder across frames, so callback jitter is smoothed without losing elapsed time
+/// when frames arrive at a different rate than `preferredFramesPerSecond`.
+struct ScreensaverFrameClock {
+    private var lastTimestamp: Double?
+    private var remainder: Double = 0
+
+    mutating func reset() {
+        lastTimestamp = nil
+        remainder = 0
+    }
+
+    mutating func step(at now: Double, frameRate: Int) -> Double {
+        let refresh = 1 / Double(max(frameRate, 1))
+        guard let last = lastTimestamp else {
+            lastTimestamp = now
+            remainder = 0
+            return refresh
+        }
+        lastTimestamp = now
+        let elapsed = max(0, now - last)
+        if elapsed > ScreensaverMotion.maximumStep {
+            remainder = 0
+            return ScreensaverMotion.maximumStep
+        }
+        let total = elapsed + remainder
+        guard total > 0 else {
+            remainder = total
+            return 0
+        }
+        guard total >= 0.75 * refresh else {
+            remainder = 0
+            return total
+        }
+        let ticks = (total / refresh).rounded()
+        let snapped = ticks * refresh
+        remainder = total - snapped
+        return snapped
+    }
+}
+
 @MainActor
 final class ScreensaverMetalView: MTKView, MTKViewDelegate {
     /// Longest drawable edge before the per-screensaver scale; keeps 5K/6K displays cheap.
     static let maximumEdge: CGFloat = 3840
+    /// ProMotion displays animate at up to 120 Hz; others at their own rate.
+    static let maximumFrameRate = 120
 
     private(set) var kind: Screensaver
     private(set) var isAnimating = false
@@ -40,8 +83,12 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
     private var animated: Bool
     private var onAnimationStateChanged: ((Bool) -> Void)?
     private var motion = ScreensaverMotion()
-    private var lastFrame: CFTimeInterval?
+    private var frameClock = ScreensaverFrameClock()
     private var occlusionObserver: NSObjectProtocol?
+    private var screenObserver: NSObjectProtocol?
+    /// Previous frame of a feedback screensaver; nil until the first frame is drawn.
+    private var history: ScreensaverResources.History?
+    private var historyPrimed = false
 
     init(
         kind: Screensaver, levels: @escaping @Sendable () -> AudioLevels, animated: Bool,
@@ -79,17 +126,30 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
         self.animated = animated
         guard changed else { return }
         motion = animated ? ScreensaverMotion() : .preview(at: 24)
-        lastFrame = nil
+        frameClock.reset()
+        dropHistory()
         updateDrawableSize()
         applyPlayback()
     }
 
     func stop() {
-        if let occlusionObserver { NotificationCenter.default.removeObserver(occlusionObserver) }
-        occlusionObserver = nil
+        removeObservers()
         isPaused = true
-        lastFrame = nil
+        frameClock.reset()
+        dropHistory()
         setAnimating(false)
+    }
+
+    private func removeObservers() {
+        if let occlusionObserver { NotificationCenter.default.removeObserver(occlusionObserver) }
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        occlusionObserver = nil
+        screenObserver = nil
+    }
+
+    private func dropHistory() {
+        history = nil
+        historyPrimed = false
     }
 
     override var acceptsFirstResponder: Bool { false }
@@ -98,17 +158,31 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if let occlusionObserver { NotificationCenter.default.removeObserver(occlusionObserver) }
-        occlusionObserver = nil
+        removeObservers()
         if let window {
             occlusionObserver = NotificationCenter.default.addObserver(
                 forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.applyPlayback() }
             }
+            screenObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didChangeScreenNotification, object: window, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.updateFrameRate()
+                    self?.updateDrawableSize()
+                }
+            }
         }
+        updateFrameRate()
         updateDrawableSize()
         applyPlayback()
+    }
+
+    /// Matches the display: 120 Hz on ProMotion, the panel's own rate elsewhere.
+    private func updateFrameRate() {
+        let screenRate = window?.screen?.maximumFramesPerSecond ?? 60
+        preferredFramesPerSecond = min(max(screenRate, 30), Self.maximumFrameRate)
     }
 
     override func setFrameSize(_ newSize: NSSize) {
@@ -118,6 +192,7 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
+        updateFrameRate()
         updateDrawableSize()
     }
 
@@ -143,7 +218,10 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
         isPaused = !animating
         enableSetNeedsDisplay = !animated
         if !animated { needsDisplay = true }
-        if isPaused { lastFrame = nil }
+        if isPaused {
+            frameClock.reset()
+            historyPrimed = false
+        }
         setAnimating(animating)
     }
 
@@ -164,20 +242,39 @@ final class ScreensaverMetalView: MTKView, MTKViewDelegate {
     private func renderFrame() {
         let now = CACurrentMediaTime()
         if animated {
-            let step = lastFrame.map { now - $0 } ?? 1.0 / 60
-            motion.advance(by: step, levels: levels())
+            let step = frameClock.step(at: now, frameRate: preferredFramesPerSecond)
+            if step > 0 { motion.advance(by: step, levels: levels()) }
         }
-        lastFrame = now
-        guard let resources = ScreensaverResources.shared,
-            let pass = currentRenderPassDescriptor, let drawable = currentDrawable,
+        guard let resources = ScreensaverResources.shared, let drawable = currentDrawable,
             let commands = resources.queue.makeCommandBuffer()
         else { return }
-        pass.colorAttachments[0].loadAction = .dontCare
-        guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
-        _ = resources.encode(
-            kind, uniforms: motion.uniforms(resolution: drawableSize), into: encoder)
-        encoder.endEncoding()
-        commands.present(drawable)
+        encodeAndSubmit(
+            resources: resources, target: drawable.texture, commands: commands,
+            present: { commands.present(drawable) })
+    }
+
+    @discardableResult
+    func encodeAndSubmit(
+        resources: ScreensaverResources, target: MTLTexture, commands: MTLCommandBuffer,
+        present: () -> Void
+    ) -> Bool {
+        if kind.usesFeedback, animated,
+            history?.width != target.width || history?.height != target.height
+        {
+            history = resources.makeHistory(width: target.width, height: target.height)
+            historyPrimed = false
+        }
+        let feedback = kind.usesFeedback && animated ? history : nil
+        let uniforms = motion.uniforms(
+            resolution: drawableSize, hasHistory: feedback != nil && historyPrimed)
+        guard
+            resources.render(
+                kind, uniforms: uniforms, target: target, history: feedback, commands: commands)
+        else { return false }
+        feedback?.swap()
+        historyPrimed = feedback != nil
+        present()
         commands.commit()
+        return true
     }
 }

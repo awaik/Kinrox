@@ -29,6 +29,14 @@ extension Screensaver {
 
     var usesGlyphAtlas: Bool { self == .matrix }
 
+    /// Blends a warped copy of the previous frame into the new one, for silky trails.
+    var usesFeedback: Bool {
+        switch self {
+        case .aurora, .kaleido, .nebula: true
+        case .off, .matrix, .bloom, .bubbles: false
+        }
+    }
+
     var title: String {
         switch self {
         case .off: ""

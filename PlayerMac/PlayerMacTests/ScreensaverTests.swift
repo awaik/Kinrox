@@ -1,4 +1,5 @@
 import AppKit
+import Metal
 import RemoteProtocol
 import SwiftUI
 import Testing
@@ -53,6 +54,109 @@ import Testing
         #expect(view.isPaused)
         let still = ScreensaverMetalView(kind: .matrix, levels: { .silent }, animated: false)
         #expect(still.isPaused)
+    }
+
+    @Test("Matrix glyph flicker does not accelerate minutes into playback")
+    func matrixGlyphRateStableOverTime() throws {
+        let resources = try #require(ScreensaverResources.shared)
+        let width = 240
+        let height = 135
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: ScreensaverResources.pixelFormat, width: width, height: height,
+            mipmapped: false)
+        descriptor.usage = [.renderTarget, .shaderRead]
+        descriptor.storageMode = .shared
+        let target = try #require(resources.device.makeTexture(descriptor: descriptor))
+
+        func renderBytes(_ uniforms: ScreensaverUniforms) throws -> [UInt8] {
+            let commands = try #require(resources.queue.makeCommandBuffer())
+            let ok = resources.render(
+                .matrix, uniforms: uniforms, target: target, history: nil, commands: commands)
+            #expect(ok)
+            commands.commit()
+            commands.waitUntilCompleted()
+            var bytes = [UInt8](repeating: 0, count: width * height * 4)
+            target.getBytes(
+                &bytes, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height),
+                mipmapLevel: 0)
+            return bytes
+        }
+
+        func averageFrameDiff(timeOffset: Float) throws -> Double {
+            var uniforms = ScreensaverUniforms()
+            uniforms.resolution = SIMD2(Float(width), Float(height))
+            uniforms.time = timeOffset
+            uniforms.flow = 10
+            uniforms.energy = 0.5
+            var previous = try renderBytes(uniforms)
+            var total = 0.0
+            let steps = 18
+            for _ in 0..<steps {
+                uniforms.time += 1.0 / 60
+                uniforms.flow += 0.6 / 60
+                let current = try renderBytes(uniforms)
+                let diff = zip(previous, current).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }
+                total += Double(diff) / Double(previous.count)
+                previous = current
+            }
+            return total / Double(steps)
+        }
+
+        let early = try averageFrameDiff(timeOffset: 5)
+        let late = try averageFrameDiff(timeOffset: 600)
+        #expect(early > 0.2)
+        #expect(late < early * 1.25)
+    }
+
+    @Test("Moving a screensaver window to another screen refreshes its preferred frame rate")
+    func screenChangeRefreshesFrameRate() {
+        let view = ScreensaverMetalView(kind: .matrix, levels: { .silent }, animated: true)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 180),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        defer {
+            view.stop()
+            window.close()
+        }
+        view.preferredFramesPerSecond = 30
+        NotificationCenter.default.post(
+            name: NSWindow.didChangeScreenNotification, object: window)
+        let expected = min(
+            max(window.screen?.maximumFramesPerSecond ?? 60, 30),
+            ScreensaverMetalView.maximumFrameRate)
+        #expect(view.preferredFramesPerSecond == expected)
+    }
+
+    @Test("A failed render does not present or commit an unwritten drawable")
+    func failedRenderDoesNotPresent() throws {
+        let resources = try #require(ScreensaverResources.shared)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: ScreensaverResources.pixelFormat, width: 16, height: 16, mipmapped: false)
+        descriptor.usage = [.renderTarget]
+        descriptor.storageMode = .private
+        let target = try #require(resources.device.makeTexture(descriptor: descriptor))
+
+        let failing = ScreensaverMetalView(kind: .off, levels: { .silent }, animated: true)
+        let failedCommands = try #require(resources.queue.makeCommandBuffer())
+        var presented = false
+        let failedResult = failing.encodeAndSubmit(
+            resources: resources, target: target, commands: failedCommands,
+            present: { presented = true })
+        #expect(!failedResult)
+        #expect(!presented)
+        #expect(failedCommands.status == .notEnqueued)
+
+        let working = ScreensaverMetalView(kind: .matrix, levels: { .silent }, animated: true)
+        let okCommands = try #require(resources.queue.makeCommandBuffer())
+        let okResult = working.encodeAndSubmit(
+            resources: resources, target: target, commands: okCommands,
+            present: { presented = true })
+        okCommands.waitUntilCompleted()
+        #expect(okResult)
+        #expect(presented)
+        #expect(okCommands.status == .completed)
     }
 
     private func pixels(_ image: CGImage) -> Data {

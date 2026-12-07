@@ -79,6 +79,132 @@ ignored), and peaks decayed too slowly for quiet music (now they halve in about 
   (ads, films, videos, slideshows); a local, non-recorded visualizer is not named there.
   Owner decision 2026-12-06: ship visuals that react to Spotify audio played through Soloist.
 
+## Smooth motion and Matrix water — 2026-12-06
+
+Owner request 2026-12-06: the screensavers felt abrupt and mechanical, Matrix glyphs fell
+too fast, and Matrix should look like glyphs floating on layers of water with waves both
+across the screen and up from the depth, moving smoothly with the music. Owner decisions:
+feedback trails yes, beat ripples start from a point floating across the screen, 120 Hz.
+
+### Causes found
+
+- Fast levels moved geometry: the beat pulse jumped to 1 in one frame and changed zoom in
+  Bloom, Kaleidoscope and Bubbles; bass with a 60 ms attack bent fractal parameters to
+  which Nebula, Kaleidoscope and Bubbles are chaotic, so the patterns boiled.
+- Music multiplied the Matrix rain speed: flow advanced at 0.55/s in silence and up to
+  2.65/s with music, and glyph columns already moved 3–8 rows per unit.
+- Each beat shifted the hue by 0.03 at once, and the Matrix palette switched colours in the
+  last fifth of each segment, so columns snapped colour on beats.
+- Linear rotation and straight camera paths; glyphs swapped 9 times a second without a
+  cross-fade; sub-pixel Kaleidoscope lines and Julia edges aliased.
+- The analyzer mapped linear magnitudes against peaks that halve in 1.5 s and found beats
+  with a bass threshold only.
+
+### Behavior
+
+- `ScreensaverMotion` separates music by speed. `swell` (critically damped, about 1.5 s)
+  and `dance` move geometry; `bass`, `mid`, `treble` and `energy` use critically damped
+  springs (`ScreensaverSpring`, about 0.25 s) and drive light. `dance` (owner follow-up
+  2026-12-06: the fractals should pulse as a whole, like Bloom) is
+  `0.3·bass + 0.55·beat + 0.15·tempo breathing` passed through one more spring
+  (70 ms up, 220 ms down), so even its acceleration has no steps; it swings about 0.27
+  per beat at 120 BPM.
+  A beat starts a pulse that eases in to 1 over 120 ms and fades with a 220 ms time
+  constant, a ripple from the drifting point
+  (`ScreensaverDrift`, twelve slots, at least 0.35 s apart so active rings finish fading
+  even after Matrix's 0.5 s surface delay) and nudges the continuously
+  drifting hue. `ScreensaverTempo` establishes the beat period from observed intervals
+  before folding occasional missed beats onto it, so slow music does not lock to double
+  tempo while visuals breathe in tempo between beats; confidence fades in silence.
+  Flow advances at 0.6/s, up to 0.95/s with a full swell.
+- `AudioSpectrumAnalyzer` maps band and RMS levels in decibels over 30 dB below peaks that
+  fall 2.5 dB/s, never more than 22 dB below the loudest band, with a −56/−64 dBFS gate.
+  Beats come from bass-weighted spectral flux of the log spectrum above
+  `max(median + 3·MAD, 1.5 · 85th percentile, 0.2 · peak)` over 0.75 s, picked at local
+  maxima at least 0.22 s apart and only after half the history has filled; gated silent
+  hops advance the onset history with zero flux and zero the prior spectrum so sparse
+  drum patterns retain their silence-to-attack onsets.
+- Matrix: five crossing wave trains (horizontal, vertical, diagonal) and the beat rings
+  form a sea sampled at the surface and at depth; deep water runs 1.4 s ahead and rings
+  reach the surface 0.5 s after the deepest layer. Each layer is refracted and rocked in
+  Gerstner orbits, lifted by the wave height, and lit by caustic focus; the background has
+  light shafts and a faint caustic web. Rain is about 2.5× slower under music; heads glide
+  between cells; glyphs cross-fade on separate steady clocks (3×/s at the head and 0.45×/s
+  in trails) so head passages never accelerate cycling later in a session.
+- Dance in each screensaver: Matrix swells its sea and moves the whole field toward the
+  viewer, and a soap-bubble lens at the drifting point (the source of the rings) grows and
+  magnifies the rain behind its iridescent rim; ring amplitude is 0.022 at the surface and
+  0.027 at depth. Aurora's curtains leap up, fold deeper and brighten their rays. Kaleidoscope
+  zooms, turns and reshapes its folds. Nebula narrows its field of view and shifts the fractal
+  shape by 0.004. Bubbles zoom. Bloom keeps its own breathing (orbit-trap glow with the bass,
+  tempo zoom), which the owner approved as the reference.
+- Aurora is now three curtains that fill the sky down to the horizon, with vertical rays, an
+  altitude colour gradient, a diffuse glow below each lower edge and stars; beats run a light
+  wave along the curtains. Nebula flies a curving path. Kaleidoscope's folds move with slow
+  noise and eased rotation, with lines at least 1.2 px. Bloom eases its seed and rotation
+  and takes four samples per pixel. Bubbles move on slow oscillators; beat rings shine
+  across the film.
+- Feedback for Aurora, Kaleidoscope and Nebula: a second colour attachment writes an
+  `rgba16Float` history; the next frame reads it warped (Aurora rises, Kaleidoscope turns
+  and sinks inward with a max blend, Nebula expands) and blends it with a frame-rate
+  independent half-life (80, 120 and 70 ms). Previews and first frames have no history.
+- `ScreensaverMetalView` runs at the display's maximum rate, up to 120 Hz, refreshes the
+  rate when the window changes screens, snaps frame steps to whole refresh intervals while
+  carrying the fractional remainder across frames (`ScreensaverFrameClock`), and only
+  presents drawables after a render pass encodes cleanly.
+
+### Verification — 2026-12-06
+
+Environment: macOS 26.5.2, Xcode 26.5, Apple M1 Max.
+
+| Check | Result |
+|---|---|
+| Screensaver suites (`ScreensaverAudioTests`, motion, monitor, `ScreensaverTests`) | Passed (32 tests on 2026-12-06; 37 tests on 2026-12-07 after review fixes), including isolated kicks across silence, stable Matrix glyph rate minutes into playback, 60 BPM tempo lock and missed-beat resilience, 12-slot ripple lifetime, frame-clock remainder carry, screen-change rate refresh, failed-render guard and the 272-byte uniform layout |
+| Full `PlayerMac` test suite | 2026-12-06: 473 total (461 passed, 12 skipped, 0 failed; skips include live Soloist checks). 2026-12-07 review follow-up: 478 total in 84 suites (466 passed, 12 skipped, 0 failed) |
+| Analyzer on a dense synthetic mix (pad, bass line, 120 BPM kick) | All 7 kicks after warm-up found, no false beats; the earlier threshold produced 2 false beats from the shimmer of the steady bass |
+| `RemoteiOS` build, `generic/platform=iOS`, unsigned | Passed; device run pending (rule 11) |
+| `swift-format lint --strict` on PlayerMac, RemoteiOS, Packages, Shared | Passed |
+| Offscreen renders and 12 s clips of every screensaver with synthetic music | Checked silent and music frames; Aurora and Bubbles brightness reduced after the first renders |
+
+GPU time per frame at 120 Hz with synthetic music, 120 frames after warm-up:
+
+| Screensaver | 3024×1964, median / p95 | 3840×2160, median / p95 |
+|---|---|---|
+| Matrix | 2.48 / 2.57 ms | 3.38 / 3.56 ms |
+| Aurora | 0.62 / 0.82 ms | 0.84 / 0.85 ms |
+| Bloom | 1.40 / 1.45 ms | 1.15 / 1.29 ms |
+| Kaleidoscope | 0.93 / 0.99 ms | 1.03 / 1.08 ms |
+| Nebula | 1.25 / 1.26 ms | 1.71 / 1.72 ms |
+| Bubbles | 0.32 / 0.33 ms | 0.43 / 0.44 ms |
+
+Smoothness: mean luminance change between consecutive frames of each 60 fps clip
+(`ffmpeg tblend=difference` + `signalstats`), silence first, then synthetic 120 BPM music.
+The music median shows how much the picture moves with the music; a beat that jolts it
+shows up as a large frame-to-frame jump in that change ("jolt", relative to the median).
+Single frames that a capture-timing artifact duplicated are excluded.
+
+| Screensaver | Silence median | Music median | Music max / median | Jolt |
+|---|---|---|---|---|
+| Matrix | 2.13 | 4.36 | 2.1 | 0.5 |
+| Aurora | 0.03 | 0.44 | 2.6 | 1.1 |
+| Bloom | 0.03 | 0.26 | 2.4 | 1.7 |
+| Kaleidoscope | 0.23 | 2.82 | 2.3 | 0.9 |
+| Nebula | 0.46 | 0.84 | 1.7 | 0.6 |
+| Bubbles | 0.17 | 1.65 | 3.2 | 1.2 |
+
+Before the dance, music medians were Aurora 0.13, Kaleidoscope 0.50 and Bubbles 0.31: only
+light changed. The first pulse shape (alpha function, steepest at the very start) gave
+Bubbles a maximum of 7.2; driving geometry from the eased beat directly gave Bubbles a jolt
+of 3.4, which the extra dance spring removed.
+
+After the 2026-12-07 review fixes (12 ripple slots, two glyph clocks) the 4K medians are
+Matrix 3.83 ms, Aurora 0.88, Bloom 1.07, Kaleidoscope 0.95, Nebula 1.71 and Bubbles 0.56;
+a fresh Matrix clip shows no jolt above 1. Figma page 19 carries stills rendered from these
+shaders (music frames at 11.5 s, Bloom at 55 s) and the updated motion notes.
+
+Not yet run: the screensavers in the running app over real Spotify/Soloist and local music,
+and whole-app CPU/GPU/energy at 120 Hz.
+
 ---
 
 ## Matrix Screensaver — 2026-10-29 (history)

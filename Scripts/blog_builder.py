@@ -443,7 +443,7 @@ def render_llms_txt(posts):
     articles_section = "\n".join(post_lines)
     return f"""# Kinrox
 
-> Kinrox is a native macOS video and Spotify music player written in Swift 6 and SwiftUI (built on libmpv and Spotify Soloist) with an encrypted local-network iPhone companion remote and a built-in 30 fps Matrix screensaver. No WebViews, no Electron, no cloud accounts, and no telemetry.
+> Kinrox is a native macOS video and Spotify music player written in Swift 6 and SwiftUI (built on libmpv and Spotify Soloist) with an encrypted local-network iPhone companion remote and six built-in music-reactive Metal screensavers. No WebViews, no Electron, no cloud accounts, and no telemetry.
 
 ## Key Facts & Architecture
 
@@ -451,7 +451,7 @@ def render_llms_txt(posts):
 - **Video Engine**: `libmpv 0.41.0` (`FFmpeg 9.0.1`, OpenGL render context, hardware decoding via `VideoToolbox`), isolated behind the Swift `PlayerEngine` protocol. Supports `MKV`, `MP4`, `M4V`, `MOV`, `AVI`, `WebM`, `TS`, recursive external audio/subtitle track discovery in nested folders, and natural Finder-ordered folder playlists.
 - **Standalone Spotify Music Mode**: Uses 180–196 MB of RAM in `Kinrox.app` + 25–27 MiB in Spotify's official headless `com.spotify.soloist` binary (~10x less memory than the ~2 GB Electron-based `Spotify.app`) and <1% of a single CPU core (~0% when occluded/minimized). Operates with `Spotify.app` completely closed. Includes a local `SQLite` library cache (opens 10,000 tracks in 40.98 ms with 0 HTTP requests), `O(1)` catalog indexing, a 20-second pause-parking mechanism (0 MB RAM and 0% CPU during long pauses), and a 53 KB C watchdog reaper (`KinroxSoloistHost`) to prevent orphaned audio processes on `SIGKILL`.
 - **Encrypted LAN iPhone Remote**: Zero-configuration discovery via Bonjour (`_kinrox._tcp`), 6-digit PIN pairing, and authenticated Diffie-Hellman handshake using Apple `CryptoKit` (`X25519` ECDH + `HKDF-SHA256` + `ChaCha20-Poly1305` AEAD) over local WebSocket (`Network.framework`). Pairing tokens are stored in the macOS Data Protection Keychain and iOS Keychain.
-- **Matrix Screensaver**: Built-in 30 fps falling katakana/glyph rain on `SwiftUI Canvas`, triggered from Mac (`Screensaver -> Matrix`) or directly from the iPhone remote after hardware pause confirmation.
+- **Music-Reactive Screensavers**: Six runtime-compiled Metal shaders (Matrix in water plus Aurora, Bloom, Kaleidoscope, Nebula, and Bubbles) rendered at the display's refresh rate up to 120 Hz and driven by a private Core Audio process tap on Kinrox's own audio, triggered from Mac or the iPhone remote after movie pause confirmation.
 - **Localization**: Full UI and website support for 30 languages (including RTL layout for Arabic, Hebrew, Persian, and Urdu).
 - **Licensing**: Mac player is open source under `GPL-3.0-only`; iPhone remote source code is available under the Kinrox Remote Personal Use License 1.0 (free for personal non-commercial use and source-sharing forks).
 

@@ -8,6 +8,8 @@ import RemoteProtocol
 @MainActor
 final class ScreensaverResources {
     static let pixelFormat = MTLPixelFormat.bgra8Unorm
+    /// Feedback history keeps half floats so slow fades never band.
+    static let historyFormat = MTLPixelFormat.rgba16Float
     private static var instance: ScreensaverResources?
 
     let device: MTLDevice
@@ -15,6 +17,7 @@ final class ScreensaverResources {
     private let library: MTLLibrary
     private var pipelines: [Screensaver: MTLRenderPipelineState] = [:]
     private var atlasTexture: MTLTexture?
+    private var emptyHistoryTexture: MTLTexture?
 
     static var shared: ScreensaverResources? {
         if let instance { return instance }
@@ -70,6 +73,7 @@ final class ScreensaverResources {
         descriptor.vertexFunction = vertex
         descriptor.fragmentFunction = fragment
         descriptor.colorAttachments[0].pixelFormat = Self.pixelFormat
+        if kind.usesFeedback { descriptor.colorAttachments[1].pixelFormat = Self.historyFormat }
         guard let state = try? device.makeRenderPipelineState(descriptor: descriptor) else {
             return nil
         }
@@ -84,27 +88,113 @@ final class ScreensaverResources {
         return atlasTexture
     }
 
-    /// Encodes one full-screen triangle; false when the screensaver cannot be drawn.
-    func encode(
-        _ kind: Screensaver, uniforms: ScreensaverUniforms, into encoder: MTLRenderCommandEncoder
+    /// Previous and next frame of a feedback screensaver, swapped after every frame.
+    final class History {
+        private(set) var read: MTLTexture
+        private(set) var write: MTLTexture
+        var width: Int { read.width }
+        var height: Int { read.height }
+
+        fileprivate init(read: MTLTexture, write: MTLTexture) {
+            self.read = read
+            self.write = write
+        }
+
+        func swap() { (read, write) = (write, read) }
+    }
+
+    /// Two cleared history textures for a feedback screensaver of this pixel size.
+    func makeHistory(width: Int, height: Int) -> History? {
+        guard width > 0, height > 0, let read = historyTexture(width: width, height: height),
+            let write = historyTexture(width: width, height: height),
+            let commands = queue.makeCommandBuffer()
+        else { return nil }
+        for texture in [read, write] {
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = texture
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+            pass.colorAttachments[0].storeAction = .store
+            commands.makeRenderCommandEncoder(descriptor: pass)?.endEncoding()
+        }
+        commands.commit()
+        return History(read: read, write: write)
+    }
+
+    private func historyTexture(width: Int, height: Int) -> MTLTexture? {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: Self.historyFormat, width: width, height: height, mipmapped: false)
+        descriptor.usage = [.renderTarget, .shaderRead]
+        descriptor.storageMode = .private
+        return device.makeTexture(descriptor: descriptor)
+    }
+
+    /// A black 1×1 history for frames without a previous one (previews, first frames).
+    private var emptyHistory: MTLTexture? {
+        if let emptyHistoryTexture { return emptyHistoryTexture }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: Self.historyFormat, width: 1, height: 1, mipmapped: false)
+        descriptor.usage = [.shaderRead]
+        descriptor.storageMode = .shared
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        var black: [UInt16] = [0, 0, 0, 0x3C00]
+        texture.replace(
+            region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &black,
+            bytesPerRow: 8)
+        emptyHistoryTexture = texture
+        return texture
+    }
+
+    /// Draws one frame of `kind` into `target`. A feedback screensaver reads
+    /// `history.read` and writes `history.write`; the caller swaps afterwards. Without a
+    /// history it draws from black into a scratch texture, which previews use.
+    func render(
+        _ kind: Screensaver, uniforms: ScreensaverUniforms, target: MTLTexture,
+        history: History?, commands: MTLCommandBuffer
     ) -> Bool {
         guard let pipeline = pipeline(for: kind) else { return false }
-        encoder.setRenderPipelineState(pipeline)
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        pass.colorAttachments[0].loadAction = .dontCare
+        pass.colorAttachments[0].storeAction = .store
+        var previous: MTLTexture?
         var values = uniforms
+        if kind.usesFeedback {
+            let usable = history.flatMap {
+                $0.width == target.width && $0.height == target.height ? $0 : nil
+            }
+            guard
+                let write = usable?.write
+                    ?? historyTexture(width: target.width, height: target.height),
+                let read = usable?.read ?? emptyHistory
+            else { return false }
+            pass.colorAttachments[1].texture = write
+            pass.colorAttachments[1].loadAction = .dontCare
+            pass.colorAttachments[1].storeAction = .store
+            previous = read
+            if usable == nil { values.frameDelta = 0 }
+        }
+        let glyphAtlas = kind.usesGlyphAtlas ? atlas : nil
+        if kind.usesGlyphAtlas, glyphAtlas == nil { return false }
+        guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else {
+            return false
+        }
+        defer { encoder.endEncoding() }
+        encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentBytes(
             &values, length: MemoryLayout<ScreensaverUniforms>.stride, index: 0)
-        if kind.usesGlyphAtlas {
-            guard let atlas else { return false }
-            encoder.setFragmentTexture(atlas, index: 0)
-        }
+        if let glyphAtlas { encoder.setFragmentTexture(glyphAtlas, index: 0) }
+        if let previous { encoder.setFragmentTexture(previous, index: 1) }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         return true
     }
 
-    /// Renders one frame off screen, for picker thumbnails and verification images.
-    func snapshot(_ kind: Screensaver, width: Int, height: Int, motion: ScreensaverMotion)
-        -> CGImage?
-    {
+    /// Renders one frame off screen, for picker thumbnails and verification images. A
+    /// history lets verification tools render a feedback sequence; it is swapped here.
+    func snapshot(
+        _ kind: Screensaver, width: Int, height: Int, motion: ScreensaverMotion,
+        history: History? = nil
+    ) -> CGImage? {
         guard width > 0, height > 0 else { return nil }
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: Self.pixelFormat, width: width, height: height, mipmapped: false)
@@ -113,16 +203,15 @@ final class ScreensaverResources {
         guard let target = device.makeTexture(descriptor: descriptor),
             let commands = queue.makeCommandBuffer()
         else { return nil }
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = target
-        pass.colorAttachments[0].loadAction = .dontCare
-        pass.colorAttachments[0].storeAction = .store
-        guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        let drawn = encode(
-            kind, uniforms: motion.uniforms(resolution: CGSize(width: width, height: height)),
-            into: encoder)
-        encoder.endEncoding()
-        guard drawn else { return nil }
+        guard
+            render(
+                kind,
+                uniforms: motion.uniforms(
+                    resolution: CGSize(width: width, height: height),
+                    hasHistory: history != nil),
+                target: target, history: history, commands: commands)
+        else { return nil }
+        history?.swap()
         commands.commit()
         commands.waitUntilCompleted()
         guard commands.status == .completed else { return nil }
