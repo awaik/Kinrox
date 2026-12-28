@@ -23,6 +23,7 @@ extension MusicViewModel {
         syncTask?.cancel()
         playlistRefreshTask?.cancel()
         playlistRefreshTask = nil
+        cancelListRefreshes()
         clearPlaylistSearch()
         (self.store as? SpotifyLibraryStore)?.onChange = nil
         self.store = store
@@ -159,6 +160,7 @@ extension MusicViewModel {
                 }
                 // Keep an error reported meanwhile by the open playlist.
                 if self.statusMessage == loadingMessage { self.statusMessage = nil }
+                if case .list = self.listRefreshError?.target { self.listRefreshError = nil }
                 if self.selection.source == .similar, !self.isDiscovering {
                     self.refreshAutomaticDiscovery()
                 }
@@ -195,6 +197,7 @@ extension MusicViewModel {
                 }
                 if let playlistID { try await store.ensurePlaylistLoaded(playlistID) }
                 guard self.store === store, self.selection == selection else { return }
+                if let playlistID { self.clearListRefreshError(for: .playlist(playlistID)) }
                 self.catalog = store.catalog
                 self.library = store.library
                 if self.statusMessage

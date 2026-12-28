@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "映画、シリーズ、曲、ジャンルを検索";
 "The media library could not be updated." = "メディアライブラリを更新できませんでした。";
 "Queue · %@" = "キュー · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "Spotify が作成したプレイリストはここに表示されません。Spotify はほかのアプリに提供していません。";

@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "Filmek, sorozatok, számok és műfajok keresése";
 "The media library could not be updated." = "A médiatár frissítése sikertelen.";
 "Queue · %@" = "Sor · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "A Spotify által készített lejátszási listák itt nem jelennek meg: a Spotify nem osztja meg őket más appokkal.";

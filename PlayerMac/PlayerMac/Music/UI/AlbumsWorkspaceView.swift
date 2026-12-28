@@ -13,7 +13,9 @@ struct AlbumsWorkspaceView: View {
                     ForEach(model.overviewAlbums) { album in
                         AlbumWorkspaceCard(model: model, album: album)
                     }
-                    if model.overviewAlbums.isEmpty, model.statusMessage == nil {
+                    if model.overviewAlbums.isEmpty, model.statusMessage == nil,
+                        model.listRefreshError == nil
+                    {
                         Text(L10n.text("No results"))
                             .foregroundStyle(Palette.textSecondary)
                             .padding(32)
@@ -43,6 +45,8 @@ struct AlbumsWorkspaceView: View {
                 Text(model.overviewAlbums.count.formatted())
                     .font(KinroxFont.monoDigits(14))
                     .foregroundStyle(Palette.textTertiary)
+                LibraryListRefreshButton(model: model, list: .albums)
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                 Spacer(minLength: 0)
             }
             HStack(spacing: 8) {

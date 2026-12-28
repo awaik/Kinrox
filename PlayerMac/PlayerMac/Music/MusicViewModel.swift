@@ -72,6 +72,11 @@ final class MusicViewModel {
     var playlistSearchError: String?
     @ObservationIgnored var playlistSearchTask: Task<Void, Never>?
     @ObservationIgnored var playlistRefreshTask: Task<Void, Never>?
+    /// Refreshes started by the list buttons, by resource key; an entry means "in progress".
+    var listRefreshTasks: [String: Task<Void, Never>] = [:]
+    var listRefreshError: MusicListRefreshError?
+    @ObservationIgnored var listRefreshRequestIDs: [String: UUID] = [:]
+    @ObservationIgnored var listRefreshReportErrors: Set<String> = []
     var isAlbumsOverview = false
     var albumsFilterSavedOnly = true
     var expandedAlbumCardIDs: Set<String> = []
@@ -315,6 +320,7 @@ final class MusicViewModel {
             selection.select(
                 albumID: catalog.albums.first { library.savedAlbumIDs.contains($0.id) }?.id)
         }
+        clearStalePlaylistRefreshError()
         persistSelection()
         if case .similar = source, discoverySnapshot == nil {
             refreshDiscovery()
@@ -345,6 +351,7 @@ final class MusicViewModel {
             }
         }
         selection.select(albumID: id)
+        clearStalePlaylistRefreshError()
         persistSelection()
         refreshContents()
         if let id { loadSelection(albumID: id) }

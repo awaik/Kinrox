@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "Rechercher des films, des séries, des morceaux et des genres";
 "The media library could not be updated." = "Impossible de mettre à jour la médiathèque.";
 "Queue · %@" = "File d’attente · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "Les playlists créées par Spotify n’apparaissent pas ici : Spotify ne les partage pas avec d’autres apps.";

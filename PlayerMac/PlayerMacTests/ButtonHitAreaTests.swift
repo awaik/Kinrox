@@ -124,6 +124,19 @@ import Testing
         #expect(count == 1 + iconCorners.count)
     }
 
+    @Test("List refresh button responds at its corners, and not while refreshing")
+    func listRefreshCorners() async {
+        let corners: [(CGFloat, CGFloat)] = [(0, 0), (-9, -9), (9, -9), (-9, 9), (9, 9)]
+        let count = await clicks(at: corners) { counter in
+            ListRefreshButton(isRefreshing: false, isEnabled: true) { counter.clicks += 1 }
+        }
+        #expect(count == corners.count)
+        let busy = await clicks(at: corners) { counter in
+            ListRefreshButton(isRefreshing: true, isEnabled: true) { counter.clicks += 1 }
+        }
+        #expect(busy == 0)
+    }
+
     @Test("Music deck action buttons respond at their edges")
     func deckButtonEdges() async {
         let width = NSHostingView(

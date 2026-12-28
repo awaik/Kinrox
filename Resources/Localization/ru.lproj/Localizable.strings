@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "Поиск фильмов, сериалов, треков и жанров";
 "The media library could not be updated." = "Не удалось обновить медиатеку.";
 "Queue · %@" = "Очередь · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "Плейлисты, созданные самим Spotify, здесь не появятся: Spotify не передаёт их другим приложениям.";

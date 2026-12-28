@@ -33,6 +33,7 @@ struct PlayerRootView: View {
                                         model: video.model, availableWidth: leftBudget)
                                 } else if leftBudget >= 60 {
                                     Text("Kinrox").font(KinroxFont.bodyStrong)
+                                        .allowsHitTesting(false)
                                 }
                                 Spacer(minLength: 0)
                                 if session.isOnHome {
@@ -50,6 +51,7 @@ struct PlayerRootView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
+                    .background { TitlebarMouseArea() }
                     .background(Palette.elevated)
                     .onContinuousHover { phase in
                         guard !video.model.isScreensaverEngaged else { return }

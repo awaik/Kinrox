@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "ابحث عن أفلام ومسلسلات ومقاطع وأنواع";
 "The media library could not be updated." = "تعذّر تحديث مكتبة الوسائط.";
 "Queue · %@" = "قائمة الانتظار · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "لا تظهر هنا قوائم التشغيل التي أنشأها Spotify: لا يشاركها Spotify مع التطبيقات الأخرى.";

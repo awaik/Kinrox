@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "Film, dizi, parça ve tür ara";
 "The media library could not be updated." = "Medya arşivi güncellenemedi.";
 "Queue · %@" = "Sıra · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "Spotify’ın hazırladığı çalma listeleri burada görünmez: Spotify bunları diğer uygulamalarla paylaşmaz.";

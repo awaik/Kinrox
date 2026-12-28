@@ -54,6 +54,7 @@ struct MusicTitleBar: View {
     var body: some View {
         HStack(spacing: 16) {
             Text("Kinrox").font(.system(size: 17, weight: .semibold)).padding(.leading, 88)
+                .allowsHitTesting(false)
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
@@ -92,7 +93,8 @@ struct MusicTitleBar: View {
                     .background(Palette.glass, in: RoundedRectangle(cornerRadius: 8)).frame(
                         maxWidth: 110)
             }.buttonStyle(.plainFullArea)
-        }.padding(.trailing, 12).frame(height: 52).background(Palette.elevated)
+        }.padding(.trailing, 12).frame(height: 52)
+            .background { TitlebarMouseArea() }.background(Palette.elevated)
             .overlay {
                 AppModePicker(session: session).frame(width: PlayerRootView.modePickerWidth)
             }

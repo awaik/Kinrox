@@ -37,7 +37,9 @@ struct TrackTable: View {
                                         model.play(model.contents.tracks, at: index)
                                     }.id(track.id)
                                 }
-                                if model.contents.tracks.isEmpty, model.statusMessage == nil {
+                                if model.contents.tracks.isEmpty, model.statusMessage == nil,
+                                    model.listRefreshError == nil
+                                {
                                     Text(L10n.text("No results")).foregroundStyle(
                                         Palette.textSecondary
                                     )

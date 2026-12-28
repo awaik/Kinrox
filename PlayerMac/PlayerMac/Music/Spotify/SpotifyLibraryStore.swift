@@ -213,6 +213,15 @@ final class SpotifyLibraryStore: MusicLibraryStore {
         }
     }
 
+    /// Re-reads one library list on the user's request, regardless of its age.
+    func refreshList(_ key: String) async throws {
+        try requireConnection()
+        try await settleCompensation()
+        if library.userID.isEmpty { library.userID = try await client.profile().id }
+        try await loadCollection(key, force: true)
+        if key == "playlists" { try await loadChangedEditablePlaylists(continueOnError: true) }
+    }
+
     func requireConnection() throws {
         guard !isClosed, isConnected else { throw SpotifyError.authentication }
         try Task.checkCancellation()

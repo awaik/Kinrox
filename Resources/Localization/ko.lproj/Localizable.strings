@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "영화, 시리즈, 트랙 및 장르 검색";
 "The media library could not be updated." = "미디어 보관함을 업데이트할 수 없습니다.";
 "Queue · %@" = "대기열 · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "Spotify에서 만든 플레이리스트는 여기에 표시되지 않습니다. Spotify가 다른 앱에 제공하지 않기 때문입니다.";

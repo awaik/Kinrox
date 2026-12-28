@@ -54,14 +54,17 @@ struct CollectionHeader: View {
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(Palette.strokeGlass))
                 }
             }
-            Text(
-                model.album?.artistNames
-                    ?? L10n.format("%@ tracks", model.contents.tracks.count.formatted())
-            )
-            .help(model.album?.artistNames ?? "")
-            .font(.system(size: 15))
-            .foregroundStyle(Palette.textSecondary)
-            .lineLimit(1)
+            HStack(spacing: 6) {
+                Text(
+                    model.album?.artistNames
+                        ?? L10n.format("%@ tracks", model.contents.tracks.count.formatted())
+                )
+                .help(model.album?.artistNames ?? "")
+                .font(.system(size: 15))
+                .foregroundStyle(Palette.textSecondary)
+                .lineLimit(1)
+                CollectionRefreshButton(model: model)
+            }.frame(height: 22)
             HStack(spacing: 8) {
                 if !model.isQueue {
                     MusicActionButton(

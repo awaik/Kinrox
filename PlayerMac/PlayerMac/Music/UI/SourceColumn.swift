@@ -56,6 +56,9 @@ struct SourceColumn: View {
                     .font(KinroxFont.monoDigits(11)).foregroundStyle(Palette.textSecondary)
                     .padding(.horizontal, 8).frame(height: 20)
                     .background(Palette.glass, in: Capsule())
+                if let list = expandedSectionList {
+                    LibraryListRefreshButton(model: model, list: list)
+                }
             }
 
             HStack(spacing: 6) {
@@ -193,6 +196,7 @@ struct SourceColumn: View {
             .buttonStyle(.plainFullArea)
             .accessibilityAddTraits(
                 model.selection.source == .albums && model.isAlbumsOverview ? .isSelected : [])
+            LibraryListRefreshButton(model: model, list: .albums)
             Button {
                 model.expandLeftSection(.albums)
             } label: {
@@ -206,14 +210,16 @@ struct SourceColumn: View {
                 ? Palette.glassStrong : .clear,
             in: RoundedRectangle(cornerRadius: 6))
 
-        sectionHeader(L10n.text("Playlists"), count: model.library.playlists.count) {
+        sectionHeader(
+            L10n.text("Playlists"), count: model.library.playlists.count, list: .playlists
+        ) {
             model.expandLeftSection(.playlists)
         }
         ForEach(model.library.playlists.prefix(6)) { playlistRow($0) }
 
         sectionHeader(
             L10n.text("Artists"),
-            count: model.catalog.artists.filter { !$0.isVariousArtists }.count
+            count: model.catalog.artists.filter { !$0.isVariousArtists }.count, list: .artists
         ) {
             model.expandLeftSection(.artists)
         }
@@ -282,6 +288,15 @@ struct SourceColumn: View {
             }.padding(.horizontal, 10).padding(.vertical, 4)
         } else if model.showsNoPlaylistResults {
             Text(L10n.text("No results")).foregroundStyle(Palette.textSecondary).padding(10)
+        }
+        if model.showsSpotifyOwnedPlaylistNote {
+            Text(
+                L10n.text(
+                    "Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps."
+                )
+            )
+            .font(.system(size: 11)).foregroundStyle(Palette.textTertiary)
+            .padding(.horizontal, 10).padding(.top, 10)
         }
     }
 
@@ -392,7 +407,7 @@ struct SourceColumn: View {
     }
 
     private func sectionHeader(
-        _ title: String, count: Int, action: @escaping () -> Void
+        _ title: String, count: Int, list: MusicLibraryList, action: @escaping () -> Void
     ) -> some View {
         HStack(spacing: 6) {
             Text(title).font(.system(size: 10, weight: .semibold)).tracking(0.8).textCase(
@@ -401,6 +416,7 @@ struct SourceColumn: View {
             .foregroundStyle(Palette.textTertiary)
             Text(count.formatted()).font(KinroxFont.monoDigits(10)).foregroundStyle(
                 Palette.textTertiary)
+            LibraryListRefreshButton(model: model, list: list)
             Spacer(minLength: 4)
             Button(action: action) {
                 Text(L10n.text("Show all  →")).font(.system(size: 11, weight: .medium))
@@ -451,6 +467,15 @@ struct SourceColumn: View {
         case .playlists: L10n.text("Playlists")
         case .artists: L10n.text("Artists")
         case .albums: L10n.text("Albums")
+        }
+    }
+
+    private var expandedSectionList: MusicLibraryList? {
+        switch model.leftSection {
+        case .home: nil
+        case .playlists: .playlists
+        case .artists: .artists
+        case .albums: .albums
         }
     }
 

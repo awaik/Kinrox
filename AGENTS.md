@@ -13,7 +13,7 @@
 >
 > These requirements supersede earlier decisions that require Spotify.app or permit an embedded web player. The historical Connect-only releases in the [release history](docs/releases/HISTORY.md) do **not** establish standalone acceptance. The default production path now uses separately downloaded Soloist; live evidence and accepted limits are in [Soloist Verification](docs/runbooks/SOLOIST-VERIFICATION.md).
 >
-> **Status:** M0–M6 complete. Current release: Mac 0.5.17 (build 27) and Kinrox Remote 0.2.4 (build 6).
+> **Status:** M0–M6 complete. Current release: Mac 0.5.18 (build 28) and Kinrox Remote 0.2.4 (build 6).
 > Milestone and release history with links to verification reports — [release history](docs/releases/HISTORY.md);
 > contributor tasks — [docs/TODO](docs/TODO/). Design: Section 3.5; landing site: Section 3.6; licensing: Section 10.
 > Open questions are compiled in Section 11. Until closed, proposals marked "proposal" are non-final.
@@ -124,6 +124,7 @@ Kinrox does not attempt to replicate IINA's feature breadth (filters, plugins, c
 | Seeking | Position scrubber (seeks on release, hover time indicator); ←/→ for 5s, ⇧←/⇧→ for 30s; remote ±10/±30s |
 | Volume | Slider, ↑/↓ with step 5; range 0–100 (no amplification beyond 100 in v1) |
 | Fullscreen | Native `NSWindow.toggleFullScreen(_:)`, double-click, `F` key, remote |
+| Window Header | Empty header space on Home and Spotify acts as a native title bar: drag moves the window, double-click follows the macOS setting (zoom, minimize or nothing). Owner request 2026-12-28 |
 | Recent Files | Up to 20 entries, stored as security-scoped bookmarks (see 3.4); synced with system menu "Open Recent" via `NSDocumentController.noteNewRecentDocumentURL(_:)` |
 | Next / Previous File | Playlist from video files in same directory, natural Finder sort order ("2" before "10"); ⌘←/⌘→ and controls bar buttons. Auto-advances to next file upon finish; on final item player remains on last frame, and "Play" restarts from beginning (owner decision 2026-10-26) |
 | System Media Keys | `MPRemoteCommandCenter` + `MPNowPlayingInfoCenter` (Section 5) |
@@ -353,13 +354,14 @@ The file is the source of truth for layouts, texts in mockups, components, and t
 | [13 · Remote — Lock Screen](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=212-304) | iPhone Lock Screen Live Activity: music and video cards, paused, sending, Mac unavailable and possibly-out-of-date states, Dynamic Island compact/minimal/expanded, Settings toggle, behaviour notes and owner decisions (±10 s, volume buttons, one-hour pause limit) (`212:304`) |
 | [12 · Remote — Similar](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=205-4347) | iPhone Similar control: Listen to similar button, looking and active states, Not interested menu, hidden-track feedback with Undo, queue in Similar mode with swipe/long-press Not interested, older-Mac update hint, behaviour notes (`205:4347`) |
 | [19 · Screensavers — Music visualizers](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=361-304) | Six music-reactive screensavers with real renders, Mac picker popover and entry points, audio-permission hint, iPhone picker (idle, switching, active under music), music-remote entry row, behaviour notes (`361:304`) |
+| [20 · Spotify — Кнопка обновления](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=377-304) | Small refresh button beside Spotify lists (playlists, albums, artists, liked tracks, open playlist), its states and placements, and the note about playlists owned by Spotify (`377:304`) |
 | [17 · Home — Media Library](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=319-304) | Mac Home, watched folders, movies and series, local music and mini-player (`319:304`) |
 | [18 · Remote — Медиатека на пульте](https://www.figma.com/design/vvWQ5IQdSuOFw2BebZkS8U/Kinrox?node-id=334-304) | iPhone remote media library browsing, video/music tab switcher, local music deck, details, search, offline and older-Mac states (`334:304`) |
 
 Working with the file:
 - new screens and states are designed in this file before implementation; existing pages follow `NN · <milestone> — <topic>`;
 - mockup copy in Figma is currently Russian; app source strings stay English (Section 9);
-- for the Figma MCP server: page ids `0:1`, `13:352`, `30:304`, `48:304`, `60:304`, `63:304`, `88:304`, `166:304`, `191:304`, `205:4347`, `212:304`, `229:304`, `237:304`, `312:387`, `319:304`, `334:304`, and `361:304`; component library in section `3:2`.
+- for the Figma MCP server: page ids `0:1`, `13:352`, `30:304`, `48:304`, `60:304`, `63:304`, `88:304`, `166:304`, `191:304`, `205:4347`, `212:304`, `229:304`, `237:304`, `312:387`, `319:304`, `334:304`, `361:304`, and `377:304`; component library in section `3:2`.
 
 Project information links share one destination catalog in both apps and open in
 the system browser only when activated. The license label, description and destination

@@ -32,14 +32,18 @@ extension MusicViewModel {
         let detailVersionsBefore = store.playlistDetailVersions
         playlistRefreshTask = Task { [weak self] in
             // The shown list stays valid on failure; the next visit or ⌘R tries again.
-            try? await store.refreshPlaylists()
-            guard let self, self.store === store else { return }
+            let succeeded: Bool
+            do {
+                try await store.refreshPlaylists()
+                succeeded = true
+            } catch {
+                succeeded = false
+            }
+            guard let self, self.store === store, !Task.isCancelled else { return }
             self.playlistRefreshTask = nil
-            if case .playlist(let id) = self.selection.source, self.selection.albumID == nil,
-                store.playlistDetailVersions[id] == detailVersionsBefore[id]
-                    || !store.isPlaylistComplete(id)
-            {
-                self.reloadOpenPlaylist()
+            if succeeded {
+                _ = self.reloadOpenPlaylistIfNeeded(
+                    ifUnchangedSince: detailVersionsBefore, in: store, recordError: false)
             }
         }
     }
@@ -64,6 +68,13 @@ extension MusicViewModel {
             foundPlaylists
             .filter { !listed.contains($0.id) && !saved.contains($0.id) }
             .map { library.playlist(id: $0.id) ?? $0 }
+    }
+
+    /// Spotify leaves its own playlists out of both the library and the search it gives other
+    /// apps (Web API change of 2024-11-27), so a missing one needs an explanation.
+    var showsSpotifyOwnedPlaylistNote: Bool {
+        allowsRemotePlaylistSearch && !playlistSearchQuery.isEmpty
+            && (store as? SpotifyLibraryStore)?.isConnected == true
     }
 
     var visiblePlaylistSearchError: String? {

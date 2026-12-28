@@ -553,3 +553,4 @@
 "Search movies, series, tracks, and genres" = "搜尋電影、影集、曲目和類型";
 "The media library could not be updated." = "無法更新媒體資料庫。";
 "Queue · %@" = "佇列 · %@";
+"Playlists made by Spotify don’t appear here: Spotify doesn’t share them with other apps." = "由 Spotify 製作的播放清單不會顯示在此處：Spotify 不會向其他 App 提供這些播放清單。";
