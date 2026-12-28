@@ -180,7 +180,7 @@ struct CollectionHeader: View {
         if let album = model.album {
             model.openSimilar(album: album)
         } else if case .playlist(let id) = model.selection.source,
-            let playlist = model.library.playlists.first(where: { $0.id == id })
+            let playlist = model.library.playlist(id: id)
         {
             model.openSimilar(playlist: playlist)
         } else if case .artist(let id) = model.selection.source,
@@ -200,7 +200,7 @@ struct CollectionHeader: View {
         case .queue: return L10n.text("Queue")
         case .similar: return L10n.text("Similar & discovery")
         case .playlist(let id):
-            return model.library.playlists.first { $0.id == id }?.title ?? L10n.text("Playlists")
+            return model.library.playlist(id: id)?.title ?? L10n.text("Playlists")
         case .artist(let id):
             return model.catalog.artists.first { $0.id == id }?.name ?? L10n.text("Artists")
         case .search(let query): return L10n.format("Search: %@", query)

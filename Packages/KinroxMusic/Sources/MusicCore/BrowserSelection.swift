@@ -72,7 +72,7 @@ public struct BrowserSelection: Equatable, Codable, Sendable {
         case .liked:
             tracks = catalog.tracks.filter { library.likedTrackIDs.contains($0.id) }
         case .playlist(let id):
-            tracks = (library.playlists.first { $0.id == id }?.trackIDs ?? []).compactMap { id in
+            tracks = (library.playlist(id: id)?.trackIDs ?? []).compactMap { id in
                 catalog.track(id: id)
             }
         case .artist(let id):

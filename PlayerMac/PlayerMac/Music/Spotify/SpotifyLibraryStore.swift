@@ -43,6 +43,10 @@ final class SpotifyLibraryStore: MusicLibraryStore {
     var recentDiscoveryAlbumIDs = Set<String>()
     var embeddedAlbums: [String: SpotifyAlbum] = [:]
     var restrictedPlaylistIDs = Set<String>()
+    var pinnedPlaylistID: String?
+    var playlistDetailVersion: UInt64 = 0
+    var playlistDetailVersions: [String: UInt64] = [:]
+    var playlistsNeedingLiveCheck = Set<String>()
     var discoveryCache: [String: (date: Date, value: SpotifyDiscoveryData)] = [:]
     var playHistory: [MusicPlayHistoryEntry] = []
     var listenBrainzStatus = MusicListenBrainzStatus.off
@@ -135,6 +139,9 @@ final class SpotifyLibraryStore: MusicLibraryStore {
         recentDiscoveryAlbumIDs.removeAll()
         embeddedAlbums.removeAll()
         restrictedPlaylistIDs.removeAll()
+        pinnedPlaylistID = nil
+        playlistDetailVersions.removeAll()
+        playlistsNeedingLiveCheck.removeAll()
         onChange = nil
         discoveryCache.removeAll()
         playHistory.removeAll()
@@ -167,14 +174,42 @@ final class SpotifyLibraryStore: MusicLibraryStore {
             async let liked: Void = loadCollection("liked", force: true)
             async let artists: Void = loadCollection("artists", force: true)
             _ = try await (liked, artists)
-            for playlist in library.editablePlaylists {
-                try Task.checkCancellation()
-                if resources["playlist:" + playlist.id]?.snapshotID != playlist.snapshotID
-                    || resources["playlist:" + playlist.id]?.isComplete != true
-                {
-                    try await ensurePlaylistLoaded(playlist.id, requireEditable: true)
-                }
+            try await loadChangedEditablePlaylists()
+        }
+    }
+
+    func isPlaylistComplete(_ id: String) -> Bool {
+        guard let playlist = library.playlist(id: id) else { return false }
+        return resources["playlist:" + id]?.isComplete == true
+            && resources["playlist:" + id]?.snapshotID == playlist.snapshotID
+            && !playlistsNeedingLiveCheck.contains(id)
+    }
+
+    var hasIncompleteEditablePlaylists: Bool {
+        library.editablePlaylists.contains { !isPlaylistComplete($0.id) }
+    }
+
+    func loadChangedEditablePlaylists(continueOnError: Bool = false) async throws {
+        var firstError: (any Error)?
+        for playlist in library.editablePlaylists {
+            try Task.checkCancellation()
+            guard !isPlaylistComplete(playlist.id) else { continue }
+            do {
+                try await ensurePlaylistLoaded(playlist.id, requireEditable: true)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                if !continueOnError { throw error }
+                if firstError == nil { firstError = error }
             }
+        }
+        if let firstError { throw firstError }
+    }
+
+    func refreshPlaylists() async throws {
+        try await SpotifyRequestContext.$priority.withValue(.background) {
+            try await loadCollection("playlists")
+            try await loadChangedEditablePlaylists(continueOnError: true)
         }
     }
 
@@ -247,7 +282,7 @@ final class SpotifyLibraryStore: MusicLibraryStore {
     }
     func rebuildIndex() {
         index = PlaylistMembershipIndex()
-        for playlist in library.playlists
+        for playlist in library.playlists + library.browsedPlaylists
         where resources["playlist:" + playlist.id]?.isComplete == true {
             index.update(
                 playlistID: playlist.id, snapshotID: playlist.snapshotID,
@@ -265,7 +300,9 @@ final class SpotifyLibraryStore: MusicLibraryStore {
         var trackIDs = library.likedTrackIDs
             .union(recentDiscoveryTrackIDs)
             .union(pinnedTrackIDs)
-        for playlist in library.playlists { trackIDs.formUnion(playlist.trackIDs) }
+        for playlist in library.playlists + library.browsedPlaylists {
+            trackIDs.formUnion(playlist.trackIDs)
+        }
         if let pending = pendingCreation { trackIDs.insert(pending.trackID) }
         for entry in searchCache.values {
             trackIDs.formUnion(entry.catalog.tracks.map(\.id))

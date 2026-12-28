@@ -137,12 +137,24 @@ extension MusicViewModel {
     func moveFocus(by step: Int) {
         switch focusedColumn {
         case .source:
-            let sources: [MusicSource] =
-                (query.isEmpty ? [] : [.search(query)]) + [.liked, .albums, .similar, .queue]
-                + library.playlists.map { .playlist($0.id) }
-                + catalog.artists.filter { !$0.isVariousArtists }.map { .artist($0.id) }
-            let index = sources.firstIndex(of: selection.source) ?? 0
-            select(sources[min(max(0, index + step), sources.count - 1)])
+            let sources: [MusicSource]
+            switch leftSection {
+            case .playlists:
+                sources = (filteredLeftPlaylists + remotePlaylistMatches).map { .playlist($0.id) }
+            case .artists:
+                sources = filteredLeftArtists.map { .artist($0.id) }
+            case .home, .albums:
+                sources =
+                    (query.isEmpty ? [] : [.search(query)]) + [.liked, .albums, .similar, .queue]
+                    + library.playlists.map { .playlist($0.id) }
+                    + catalog.artists.filter { !$0.isVariousArtists }.map { .artist($0.id) }
+            }
+            guard !sources.isEmpty else { return }
+            if let index = sources.firstIndex(of: selection.source) {
+                select(sources[min(max(0, index + step), sources.count - 1)])
+            } else {
+                select(step >= 0 ? sources[0] : sources[sources.count - 1])
+            }
         case .albums:
             let albums = sortedAlbums
             guard !albums.isEmpty else { return }

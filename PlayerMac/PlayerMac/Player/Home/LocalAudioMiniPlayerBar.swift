@@ -34,7 +34,7 @@ struct LocalAudioMiniPlayerBar: View {
                     icon: "list.bullet"
                 ) { showQueue.toggle() }
                 .popover(isPresented: $showQueue, arrowEdge: .top) {
-                    LocalAudioQueuePopover(player: player)
+                    LocalAudioQueuePopover(player: player).popoverContent()
                 }
             }
             .font(KinroxFont.caption)

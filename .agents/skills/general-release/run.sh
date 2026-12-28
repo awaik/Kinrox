@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # General Kinrox Mac release: everything on `main` above origin/main (local commits and
 # uncommitted changes) ships as one signed, notarized release.
-#   1) review of the whole package - codex gpt-6.2-astra (high), report review.md;
-#   2) assessment and application of justified findings - agy Gemini 4 Neon (High), locally; stop for
+#   1) review of the whole package - codex gpt-6.3-astra (high), report review.md;
+#   2) assessment and application of justified findings - agy Gemini Neon (High), locally; stop for
 #      the orchestrator's control (exit 11);
 #   3) release: version bump, release notes, full checks, build-release.sh, mounted-DMG
 #      verification, source commit, tag, push, GitHub Release, website and appcast commit,
 #      Pages verification. Only via --release and only with the line "VERDICT: RELEASE" in
 #      control.md. By default the orchestrator performs it from release-N.prompt.md (exit 14)
-#      and reports with --finish; RELEASE_AGENT=agy hands it to agy Gemini 4 Neon (Medium) instead.
+#      and reports with --finish; RELEASE_AGENT=agy hands it to agy Gemini Neon (Medium) instead.
 # Agent questions land in questions.md (exit 10); after answers.md run --resume.
 #
 # Usage:
@@ -31,15 +31,15 @@ FINGERPRINT="$REPO/.agents/skills/research-execute/fingerprint.mjs"
 [ -f "$REPO/.agents/lib/agy-watch.sh" ] || fail "Missing $REPO/.agents/lib/agy-watch.sh (agy idle watchdog)."
 . "$REPO/.agents/lib/agy-watch.sh"
 STATE_ROOT="$REPO/.tmp/scratch/general-release"
-# Owner decision 2026-12-06: the review runs on Codex gpt-6.2-astra with high reasoning effort only.
-REVIEW_MODEL="${REVIEW_MODEL:-gpt-6.2-astra}"
+# Owner decisions 2026-12-06 and 2026-12-12: the review runs on Codex gpt-6.3-astra with high reasoning effort only.
+REVIEW_MODEL="${REVIEW_MODEL:-gpt-6.3-astra}"
 REVIEW_EFFORT="${REVIEW_EFFORT:-high}"
 REVIEW_TIMEOUT="${REVIEW_TIMEOUT:-5400}"
 # AGENTS.md is about 64 KB; Codex's default project-doc limit would truncate it.
 CODEX_DOC_BYTES="${CODEX_DOC_BYTES:-131072}"
 AGY_TIMEOUT="${AGY_TIMEOUT:-5400}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-$AGY_TIMEOUT}"
-# Owner decision 2026-11-20: the apply and agent-release stages run on agy Gemini 4 Neon at the
+# Owner decision 2026-11-20: the apply and agent-release stages run on agy Gemini Neon at the
 # level of their effort: apply high (xhigh for complex architectural or hard packages), an agent
 # release medium. The orchestrator performs the release by default.
 APPLY_EFFORT="${APPLY_EFFORT:-high}"
@@ -72,14 +72,14 @@ else
   [ -z "$VERSION$BUILD" ] || { echo "--version/--build belong to a new run only" >&2; exit 2; }
   [ "$DRY_RUN" = 0 ] || { echo "--dry-run works with a new run only" >&2; exit 2; }
 fi
-[ "$REVIEW_MODEL" = gpt-6.2-astra ] && [ "$REVIEW_EFFORT" = high ] || \
-  fail "Forbidden review model: $REVIEW_MODEL ($REVIEW_EFFORT). Only Codex gpt-6.2-astra (high) is allowed (owner decision 2026-12-06)."
+[ "$REVIEW_MODEL" = gpt-6.3-astra ] && [ "$REVIEW_EFFORT" = high ] || \
+  fail "Forbidden review model: $REVIEW_MODEL ($REVIEW_EFFORT). Only Codex gpt-6.3-astra (high) is allowed (owner decision 2026-12-12)."
 case "$RELEASE_AGENT" in orchestrator|agy) ;; *) fail "RELEASE_AGENT must be orchestrator or agy." ;; esac
 # agy model names carry the reasoning level; Neon has no max/ultra level.
 neon_model() {
   case "$1" in
-    low) echo "Gemini 4 Neon (Low)" ;; medium) echo "Gemini 4 Neon (Medium)" ;;
-    high) echo "Gemini 4 Neon (High)" ;; xhigh) echo "Gemini 4 Neon (XHigh)" ;; *) return 1 ;;
+    low) echo "Gemini Neon (Low)" ;; medium) echo "Gemini Neon (Medium)" ;;
+    high) echo "Gemini Neon (High)" ;; xhigh) echo "Gemini Neon (XHigh)" ;; *) return 1 ;;
   esac
 }
 neon_model "$APPLY_EFFORT" >/dev/null || fail "APPLY_EFFORT must be low, medium, high, or xhigh."

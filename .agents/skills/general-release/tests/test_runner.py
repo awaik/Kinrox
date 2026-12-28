@@ -179,9 +179,9 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue((run / 'apply-1.last.md').is_file())
         self.assertEqual(self.state(run)['PENDING_STAGE'], 'control')
         self.assertEqual(self.state(run)['VERSION'], '0.5.9')
-        self.assertIn('codex review gpt-6.2-astra high', self.calls())
+        self.assertIn('codex review gpt-6.3-astra high', self.calls())
         self.assertIn('RESULT: CRITICAL 0', (run / 'review.md').read_text())
-        self.assertIn('agy apply Gemini 4 Neon (High)', self.calls())
+        self.assertIn('agy apply Gemini Neon (High)', self.calls())
         rendered = (run / 'apply-1.prompt.md').read_text()
         self.assertIn('Kinrox Mac 0.5.9 (build 19)', rendered)
         self.assertNotIn('{{', rendered)
@@ -197,7 +197,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.calls(), [])
 
     def test_forbidden_review_model_is_refused(self):
-        for env in ({'REVIEW_MODEL': 'gpt-6-astra'}, {'REVIEW_MODEL': 'Gemini 4 Carbon (High)'},
+        for env in ({'REVIEW_MODEL': 'gpt-6-astra'}, {'REVIEW_MODEL': 'gpt-6.2-astra'}, {'REVIEW_MODEL': 'Gemini Carbon (High)'},
                     {'REVIEW_EFFORT': 'medium'}, {'REVIEW_EFFORT': 'xhigh'}):
             result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run', env=env)
             self.assertEqual(result.returncode, 1, env)
@@ -241,7 +241,7 @@ class RunnerTests(unittest.TestCase):
         (run / 'answers.md').write_text('1. owner: the first behavior.\n')
         result = self.run_script('--resume', str(run))
         self.assertEqual(result.returncode, 11, result.stderr)
-        self.assertIn('agy apply resume Gemini 4 Neon (High)', self.calls())
+        self.assertIn('agy apply resume Gemini Neon (High)', self.calls())
         resumed = (run / 'apply-2.prompt.md').read_text()
         self.assertIn('Kinrox Mac 0.5.9 (build 19)', resumed)  # full prompt, not only the answers
         self.assertIn('owner: the first behavior.', resumed)
@@ -278,7 +278,7 @@ class RunnerTests(unittest.TestCase):
         self.approve(run)
         result = self.run_script('--release', str(run), env=self.release_env())
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('agy release Gemini 4 Neon (Medium)', self.calls())
+        self.assertIn('agy release Gemini Neon (Medium)', self.calls())
         self.assertEqual(self.state(run)['PENDING_STAGE'], 'done')
         self.assertTrue((run / 'git-status-release.txt').is_file())
         self.assertIn('user-change.txt', (run / 'git-status-release.txt').read_text())
@@ -297,24 +297,24 @@ class RunnerTests(unittest.TestCase):
         (run / 'answers.md').write_text('1. orchestrator: Pages run verified manually.\n')
         result = self.run_script('--resume', str(run))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('agy release resume Gemini 4 Neon (Medium)', self.calls())
+        self.assertIn('agy release resume Gemini Neon (Medium)', self.calls())
         self.assertEqual(self.state(run)['PENDING_STAGE'], 'done')
 
 
     def test_apply_defaults_to_agy_neon_high(self):
         _, run = self.new_run()
         args = (self.base / 'agy-args.txt').read_text()
-        self.assertTrue(args.startswith('--dangerously-skip-permissions --model Gemini 4 Neon (High) --output-format json'), args)
+        self.assertTrue(args.startswith('--dangerously-skip-permissions --model Gemini Neon (High) --output-format json'), args)
         self.assertIn('RESULT: APPLIED', (run / 'apply-1.last.md').read_text())
         self.assertEqual(self.state(run)['APPLY_SESSION'], 'agy:fake-conv')
-        self.assertIn('apply agy Gemini 4 Neon (High); release orchestrator', (run / 'summary.md').read_text())
+        self.assertIn('apply agy Gemini Neon (High); release orchestrator', (run / 'summary.md').read_text())
 
     def test_effort_selects_matching_neon_level(self):
         result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run',
                                  env={'APPLY_EFFORT': 'xhigh', 'RELEASE_AGENT': 'agy'})
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('agy --model "Gemini 4 Neon (XHigh)" -p <apply-1.prompt.md>', result.stderr)
-        self.assertIn('agy --model "Gemini 4 Neon (Medium)" -p <release-1.prompt.md>', result.stderr)
+        self.assertIn('agy --model "Gemini Neon (XHigh)" -p <apply-1.prompt.md>', result.stderr)
+        self.assertIn('agy --model "Gemini Neon (Medium)" -p <release-1.prompt.md>', result.stderr)
         for env in ({'APPLY_EFFORT': 'max'}, {'RELEASE_AGENT': 'agy', 'RELEASE_EFFORT': 'ultra'}):
             result = self.run_script('--version', '0.5.9', '--build', '19', '--dry-run', env=env)
             self.assertEqual(result.returncode, 1, env)
@@ -402,7 +402,7 @@ class RunnerTests(unittest.TestCase):
         log = (run / 'apply-1.log').read_text()
         self.assertIn('[watchdog] agy idle for', log)
         self.assertIn('stopped (SIGTERM)', log)
-        self.assertEqual([c for c in self.calls() if c.startswith('agy apply')], ['agy apply Gemini 4 Neon (High)'])
+        self.assertEqual([c for c in self.calls() if c.startswith('agy apply')], ['agy apply Gemini Neon (High)'])
 
     def test_idle_watchdog_keeps_apply_with_activity(self):
         (self.base / 'mode.txt').write_text('apply-idle-active')

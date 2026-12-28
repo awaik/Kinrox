@@ -38,6 +38,7 @@ final class MusicViewModel {
             if oldValue.source == .similar, selection.source != .similar {
                 releaseDiscoveryWorkspace()
             }
+            syncPinnedPlaylist()
         }
     }
     private(set) var isWorkspaceActive = true
@@ -57,9 +58,20 @@ final class MusicViewModel {
     }
     var leftSection = LeftColumnSection.home
     var leftFilterQuery = ""
-    var playlistFilter = PlaylistOwnershipFilter.all
+    var playlistFilter = PlaylistOwnershipFilter.all {
+        didSet {
+            guard oldValue != playlistFilter else { return }
+            searchPlaylists()
+        }
+    }
     var selectedPlaylistTheme: String?
     var discoveredThemePlaylists: [MusicPlaylist] = []
+    /// Spotify catalog matches for the Playlists search field, for `foundPlaylistsQuery`.
+    var foundPlaylists: [MusicPlaylist] = []
+    var foundPlaylistsQuery = ""
+    var playlistSearchError: String?
+    @ObservationIgnored var playlistSearchTask: Task<Void, Never>?
+    @ObservationIgnored var playlistRefreshTask: Task<Void, Never>?
     var isAlbumsOverview = false
     var albumsFilterSavedOnly = true
     var expandedAlbumCardIDs: Set<String> = []
@@ -261,6 +273,7 @@ final class MusicViewModel {
         refreshContents()
         observeDiscoveryPreferences()
         observeDiscoveryStore()
+        syncPinnedPlaylist()
         if selection.source == .similar { refreshAutomaticDiscovery() }
     }
 

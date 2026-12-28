@@ -41,12 +41,16 @@ struct ControlsBar: View {
                     IconButton(systemName: "list.bullet", help: L10n.text("Files in folder")) {
                         showsPlaylist.toggle()
                     }
-                    .popover(isPresented: $showsPlaylist, arrowEdge: .top) { playlistPopover }
+                    .popover(isPresented: $showsPlaylist, arrowEdge: .top) {
+                        playlistPopover.popoverContent()
+                    }
                     IconButton(systemName: "clock.arrow.circlepath", help: L10n.text("Recent")) {
                         recents?.refreshAvailability()
                         showsRecents.toggle()
                     }
-                    .popover(isPresented: $showsRecents, arrowEdge: .top) { recentsPopover }
+                    .popover(isPresented: $showsRecents, arrowEdge: .top) {
+                        recentsPopover.popoverContent()
+                    }
                     IconButton(systemName: "sparkles.tv", help: L10n.text("Screensavers")) {
                         showsScreensavers.toggle()
                     }

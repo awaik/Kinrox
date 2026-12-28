@@ -1,11 +1,19 @@
 import Foundation
 
 public struct LibrarySnapshot: Codable, Equatable, Sendable {
+    private enum CodingKeys: String, CodingKey {
+        case userID, likedTrackIDs, savedAlbumIDs, followedArtistIDs, playlists
+    }
+
     public var userID: String
     public var likedTrackIDs: Set<String>
     public var savedAlbumIDs: Set<String>
     public var followedArtistIDs: Set<String>
     public var playlists: [MusicPlaylist]
+    /// Playlists opened from Spotify search. They are not in the user's library, so they are
+    /// never persisted, counted or changed by favorites.
+    public private(set) var browsedPlaylists: [MusicPlaylist] = []
+    static let maxBrowsedPlaylists = 10
 
     public init(
         userID: String, likedTrackIDs: Set<String> = [], savedAlbumIDs: Set<String> = [],
@@ -19,6 +27,56 @@ public struct LibrarySnapshot: Codable, Equatable, Sendable {
     }
 
     public var editablePlaylists: [MusicPlaylist] { playlists.filter { $0.isEditable(by: userID) } }
+
+    public func playlist(id: String) -> MusicPlaylist? {
+        playlists.first { $0.id == id } ?? browsedPlaylists.first { $0.id == id }
+    }
+
+    /// Updates a known playlist in place. An unknown one joins the library only when it is owned
+    /// by the current user (with available items) or explicitly added on creation; otherwise it is
+    /// kept as browsed, most recent last. Returns any browsed playlist IDs evicted by the cap.
+    @discardableResult
+    public mutating func install(
+        _ playlist: MusicPlaylist, pinning pinnedID: String? = nil,
+        allowLibraryAddition: Bool = false
+    ) -> [String] {
+        if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
+            playlists[index] = playlist
+            return []
+        }
+        if allowLibraryAddition
+            || (!userID.isEmpty && playlist.ownerID == userID && playlist.itemsAvailable)
+        {
+            browsedPlaylists.removeAll { $0.id == playlist.id }
+            playlists.append(playlist)
+            return []
+        }
+        browsedPlaylists.removeAll { $0.id == playlist.id }
+        browsedPlaylists.append(playlist)
+        var evicted: [String] = []
+        while browsedPlaylists.count > Self.maxBrowsedPlaylists {
+            let removalIndex =
+                browsedPlaylists.firstIndex { $0.id != pinnedID && $0.id != playlist.id } ?? 0
+            evicted.append(browsedPlaylists.remove(at: removalIndex).id)
+        }
+        return evicted
+    }
+
+    /// True when persisted and remote-visible library state matches; ignores transient browsed
+    /// playlists from Spotify search.
+    public func hasSameLibraryState(as other: LibrarySnapshot) -> Bool {
+        userID == other.userID
+            && likedTrackIDs == other.likedTrackIDs
+            && savedAlbumIDs == other.savedAlbumIDs
+            && followedArtistIDs == other.followedArtistIDs
+            && playlists == other.playlists
+    }
+
+    public mutating func replacePlaylists(_ values: [MusicPlaylist]) {
+        playlists = values
+        let ids = Set(values.map(\.id))
+        browsedPlaylists.removeAll { ids.contains($0.id) }
+    }
 
     public mutating func apply(_ mutations: [LibraryMutation]) {
         for mutation in mutations {

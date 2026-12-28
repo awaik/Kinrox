@@ -14,11 +14,11 @@ RES_DIR="$REPO/docs/RESEARCHES"
 STATE_ROOT="$REPO/.tmp/scratch/research-execute"
 [ -f "$REPO/.agents/lib/agy-watch.sh" ] || fail "Missing $REPO/.agents/lib/agy-watch.sh (agy idle watchdog)."
 . "$REPO/.agents/lib/agy-watch.sh"
-# Owner decision 2026-11-11: the review uses only Gemini 4 Carbon (High); Argon and 3.8 Flash are refused.
-AGY_MODEL="${AGY_MODEL:-Gemini 4 Carbon (High)}"
+# Owner decision 2026-12-18: the review uses only Gemini Neon (XHigh); Argon and 3.8 Flash are refused.
+AGY_MODEL="${AGY_MODEL:-Gemini Neon (XHigh)}"
 AGY_TIMEOUT="${AGY_TIMEOUT:-5400}"
 EXEC_TIMEOUT="${EXEC_TIMEOUT:-$AGY_TIMEOUT}"
-# Owner decision 2026-11-20: Codex is no longer used. Implementation runs on agy Gemini 4 Neon at the
+# Owner decision 2026-11-20: Codex is no longer used. Implementation runs on agy Gemini Neon at the
 # level of EXEC_EFFORT: high by default, xhigh for complex architectural, concurrency, C-API, or
 # protocol plans and for hard ones.
 EXEC_EFFORT="${EXEC_EFFORT:-high}"
@@ -37,18 +37,18 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$STAGE_ONLY" in ""|review|execute) ;; *) echo "--stage must be review or execute" >&2; exit 2 ;; esac
-# Google models other than Carbon High (Argon, 3.8 Flash, lower Carbon levels) are refused.
+# Google models other than Neon XHigh (Argon, 3.8 Flash, Carbon, lower Neon levels) are refused.
 case "$(printf '%s' "$AGY_MODEL" | tr '[:upper:]' '[:lower:]')" in
-  *gemini*) case "$AGY_MODEL" in "Gemini 4 Carbon (High)"|gemini-4-carbon-high) ;;
-    *) fail "Forbidden agy model: $AGY_MODEL. Only Gemini 4 Carbon (High) is allowed (owner decision 2026-11-11)." ;; esac ;;
+  *gemini*) case "$AGY_MODEL" in "Gemini Neon (XHigh)"|gemini-4-neon-xhigh) ;;
+    *) fail "Forbidden agy model: $AGY_MODEL. Only Gemini Neon (XHigh) is allowed (owner decision 2026-12-18)." ;; esac ;;
 esac
 case "$AGY_TIMEOUT" in ""|*[!0-9]*|0*) fail "AGY_TIMEOUT must be a positive number of seconds." ;; esac
 case "$EXEC_TIMEOUT" in ""|*[!0-9]*|0*) fail "EXEC_TIMEOUT must be a positive number of seconds." ;; esac
 # agy model names carry the reasoning level; Neon has no max/ultra level.
 neon_model() {
   case "$1" in
-    low) echo "Gemini 4 Neon (Low)" ;; medium) echo "Gemini 4 Neon (Medium)" ;;
-    high) echo "Gemini 4 Neon (High)" ;; xhigh) echo "Gemini 4 Neon (XHigh)" ;; *) return 1 ;;
+    low) echo "Gemini Neon (Low)" ;; medium) echo "Gemini Neon (Medium)" ;;
+    high) echo "Gemini Neon (High)" ;; xhigh) echo "Gemini Neon (XHigh)" ;; *) return 1 ;;
   esac
 }
 EXEC_MODEL="$(neon_model "$EXEC_EFFORT")" || fail "EXEC_EFFORT must be low, medium, high, or xhigh."

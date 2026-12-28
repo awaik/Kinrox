@@ -37,6 +37,7 @@ extension MusicViewModel {
 
     func workspaceActivityChanged() {
         if isWorkspaceActive {
+            refreshPlaylistsIfStale()
             if selection.source == .similar,
                 discoveryNeedsRefresh || discoverySnapshot == nil
                     || (!discoveryHasConnectedRefresh
@@ -119,7 +120,7 @@ extension MusicViewModel {
             discoverySeedTrack = catalog.tracks(in: album).first
             discoverySeedArtist = album.artists.first ?? discoverySeedTrack?.artists.first
         } else if let playlistID,
-            let playlist = library.playlists.first(where: { $0.id == playlistID })
+            let playlist = library.playlist(id: playlistID)
         {
             discoverySeedTrack = playlist.trackIDs.compactMap { catalog.track(id: $0) }.first
             discoverySeedArtist = discoverySeedTrack?.artists.first

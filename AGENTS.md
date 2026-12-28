@@ -13,7 +13,7 @@
 >
 > These requirements supersede earlier decisions that require Spotify.app or permit an embedded web player. The historical Connect-only releases in the [release history](docs/releases/HISTORY.md) do **not** establish standalone acceptance. The default production path now uses separately downloaded Soloist; live evidence and accepted limits are in [Soloist Verification](docs/runbooks/SOLOIST-VERIFICATION.md).
 >
-> **Status:** M0–M6 complete. Current release: Mac 0.5.16 (build 26) and Kinrox Remote 0.2.4 (build 6).
+> **Status:** M0–M6 complete. Current release: Mac 0.5.17 (build 27) and Kinrox Remote 0.2.4 (build 6).
 > Milestone and release history with links to verification reports — [release history](docs/releases/HISTORY.md);
 > contributor tasks — [docs/TODO](docs/TODO/). Design: Section 3.5; landing site: Section 3.6; licensing: Section 10.
 > Open questions are compiled in Section 11. Until closed, proposals marked "proposal" are non-final.
@@ -784,7 +784,7 @@ Both `CLAUDE.md` and `GEMINI.md` import this document.
 Available project skill:
 
 - [research-execute](.agents/skills/research-execute/SKILL.md): orchestrates Gemini
-  plan review, Gemini 4 Neon implementation through agy, and result verification when the user asks
+  plan review, Gemini Neon implementation through agy, and result verification when the user asks
   to execute a document in `docs/RESEARCHES/`. Read the skill before use. It uses
   Kinrox's English document format and subsystem verification commands; scope is
   local implementation without release. This document and the research README
@@ -792,7 +792,7 @@ Available project skill:
 
 - [general-release](.agents/skills/general-release/SKILL.md): orchestrates a general
   Mac release when the owner explicitly asks for one in the current conversation.
-  Codex (`gpt-6.2-astra`, high) reviews everything above `origin/main`, agy on Gemini 4 Neon applies justified findings, the
+  Codex (`gpt-6.3-astra`, high) reviews everything above `origin/main`, agy on Gemini Neon applies justified findings, the
   orchestrator controls the package, then the orchestrator itself bumps the version, runs the checks,
   builds the signed and notarized DMG with `Scripts/build-release.sh`, commits, tags,
   pushes, publishes the GitHub Release, and updates the website and Sparkle appcast
@@ -800,18 +800,18 @@ Available project skill:
   before use. This document and the runbook take precedence; the iPhone Remote App
   Store release is separate.
 
-Agent models and roles (owner decisions, 2026-11-11, 2026-11-20 and 2026-12-06; Section 11):
+Agent models and roles (owner decisions, 2026-11-11, 2026-11-20, 2026-12-06 and 2026-12-18; Section 11):
 
-- Codex is used only for the `general-release` review: `codex exec --model gpt-6.2-astra`
-  with `model_reasoning_effort="high"` and a 5400 s timeout (owner decision 2026-12-06).
+- Codex is used only for the `general-release` review: `codex exec --model gpt-6.3-astra`
+  with `model_reasoning_effort="high"` and a 5400 s timeout (owner decisions 2026-12-06 and 2026-12-12).
   Other reviews and `investigate` run on `agy --dangerously-skip-permissions
-  --model "Gemini 4 Carbon (High)"` with a 5400 s timeout. Implementation and fixes run
-  on agy `Gemini 4 Neon` at the effort's level: `Gemini 4 Neon (High)` by default,
-  `Gemini 4 Neon (XHigh)` for complex or hard work, `Gemini 4 Neon (Medium)` for an
+  --model "Gemini Neon (XHigh)"` with a 5400 s timeout. Implementation and fixes run
+  on agy `Gemini Neon` at the effort's level: `Gemini Neon (High)` by default,
+  `Gemini Neon (XHigh)` for complex or hard work, `Gemini Neon (Medium)` for an
   agent release. Gemini 4 Argon and Gemini 3.8 Flash at any level are not used in
   agent loops; `research-execute` and `general-release` refuse them.
-- Bug without an evident cause: alongside the agy fix on `Gemini 4 Neon (XHigh)`,
-  the orchestrator launches the `investigate` role (agy, Carbon High, 5400 s) from
+- Bug without an evident cause: alongside the agy fix on `Gemini Neon (XHigh)`,
+  the orchestrator launches the `investigate` role (agy, Neon XHigh, 5400 s) from
   [the template](.agents/templates/investigate.md). It searches for the cause
   independently, only reads code, and writes a report; do not pass the fixing agent's
   hypothesis or plan to it. It needs no agy review: the orchestrator compares the
@@ -893,9 +893,9 @@ separate; see [AppStore/LICENSE-ROLLOUT.md](AppStore/LICENSE-ROLLOUT.md).
 ### Owner Decisions
 - Update distribution mechanism — decided 2026-10-29: Sparkle 2 (Option A). EdDSA signing key created by the owner on 2026-10-29 ([runbook](docs/runbooks/RUNBOOK-RELEASE.md#update-signing-key)); first shipped in Mac 0.3.0 on 2026-10-30.
 - Target architectures: Apple Silicon (arm64) primary; Intel x86_64 deferred.
-- Agent models — decided 2026-11-11, updated 2026-11-20 and 2026-12-06: the `general-release` review uses Codex `gpt-6.2-astra` with high reasoning effort, and the runner refuses any other model or effort; other reviews and `investigate` use Gemini 4 Carbon (High) (`agy --model "Gemini 4 Carbon (High)"`); implementation and fixes use Gemini 4 Neon (see the agy decision below); Gemini 4 Argon and Gemini 3.8 Flash are not used in agent loops, and the runners refuse them. The agy review timeout is 5400 s. Product, image-generation, Claude and OpenAI models are unaffected.
-- Implementation agent — decided 2026-11-20 (replaces the 2026-11-12/2026-11-18 Codex token economy): Codex is not used for implementation; since 2026-12-06 it runs only the `general-release` review. `research-execute` implementation and `general-release` apply run on agy `Gemini 4 Neon` at the effort's level: `Gemini 4 Neon (High)` by default; `Gemini 4 Neon (XHigh)` (former `gpt-6.2-astra`) for complex architectural, concurrency, C-API, or protocol work, hard tasks, or a bug without an evident cause; an agent release (`RELEASE_AGENT=agy`, owner's request only) uses `Gemini 4 Neon (Medium)`. Neon has no `max`/`ultra` level. The orchestrator performs the release stage and all performance measurements itself; agy loads this document through `GEMINI.md`, so prompts never ask it to re-read it; milestone and release history lives in `docs/releases/HISTORY.md`; agents check with targeted tests while iterating and run full suites once.
-- Bug without an evident cause — decided 2026-11-11, updated 2026-11-20: alongside the agy fix on `Gemini 4 Neon (XHigh)`, the orchestrator launches the read-only `investigate` role (agy, Gemini 4 Carbon (High), 5400 s) from `.agents/templates/investigate.md`; see Section 9.1.
+- Agent models — decided 2026-11-11, updated 2026-11-20, 2026-12-06, 2026-12-12 and 2026-12-18: the `general-release` review uses Codex `gpt-6.3-astra` with high reasoning effort, and the runner refuses any other model or effort; other reviews and `investigate` use Gemini Neon (XHigh) (`agy --model "Gemini Neon (XHigh)"`); implementation and fixes use Gemini Neon (see the agy decision below); Gemini 4 Argon and Gemini 3.8 Flash are not used in agent loops, and the runners refuse them. The agy review timeout is 5400 s. Product, image-generation, Claude and OpenAI models are unaffected.
+- Implementation agent — decided 2026-11-20 (replaces the 2026-11-12/2026-11-18 Codex token economy): Codex is not used for implementation; since 2026-12-06 it runs only the `general-release` review. `research-execute` implementation and `general-release` apply run on agy `Gemini Neon` at the effort's level: `Gemini Neon (High)` by default; `Gemini Neon (XHigh)` (former `gpt-6.2-astra`) for complex architectural, concurrency, C-API, or protocol work, hard tasks, or a bug without an evident cause; an agent release (`RELEASE_AGENT=agy`, owner's request only) uses `Gemini Neon (Medium)`. Neon has no `max`/`ultra` level. The orchestrator performs the release stage and all performance measurements itself; agy loads this document through `GEMINI.md`, so prompts never ask it to re-read it; milestone and release history lives in `docs/releases/HISTORY.md`; agents check with targeted tests while iterating and run full suites once.
+- Bug without an evident cause — decided 2026-11-11, updated 2026-11-20: alongside the agy fix on `Gemini Neon (XHigh)`, the orchestrator launches the read-only `investigate` role (agy, Gemini Neon (XHigh), 5400 s) from `.agents/templates/investigate.md`; see Section 9.1.
 
 ### Technical Risks
 - Release builds use pinned portable libmpv dependencies. Default Homebrew development libraries still require macOS 26; do not use them in the macOS 14 distribution bundle.

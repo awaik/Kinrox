@@ -1,6 +1,6 @@
 ---
 name: research-execute
-description: "Execute a Kinrox research plan from docs/RESEARCHES with Gemini plan review, Gemini 4 Neon implementation through agy, and orchestrator verification. Use when the user asks to execute a specific research document, including equivalent requests in their language. Do not use to create research, adapt this skill, or from inside a pipeline stage."
+description: "Execute a Kinrox research plan from docs/RESEARCHES with Gemini plan review, Gemini Neon implementation through agy, and orchestrator verification. Use when the user asks to execute a specific research document, including equivalent requests in their language. Do not use to create research, adapt this skill, or from inside a pipeline stage."
 ---
 
 # Research execution: review, implementation, verification
@@ -12,24 +12,24 @@ result, and report. Reading or copying this skill does not authorize a run.
 
 | Stage | Agent | Output |
 |---|---|---|
-| Plan review | `agy --dangerously-skip-permissions --model "Gemini 4 Carbon (High)"`, timeout 5400 s | Updated plan, `REVIEWED - <name>.md` |
-| Implementation | `agy --dangerously-skip-permissions --model "Gemini 4 Neon (High)" --output-format json` | Local changes and functional checks, `DONE/DONE - <name>.md` |
+| Plan review | `agy --dangerously-skip-permissions --model "Gemini Neon (XHigh)"`, timeout 5400 s | Updated plan, `REVIEWED - <name>.md` |
+| Implementation | `agy --dangerously-skip-permissions --model "Gemini Neon (High)" --output-format json` | Local changes and functional checks, `DONE/DONE - <name>.md` |
 | Verification | Orchestrator | Independent inspection, performance measurements, and report |
 
 `run.sh` uses `prompts/review.md`, `prompts/execute.md`, and, on continuation,
 `prompts/resume.md`. Keep the inherited model defaults; change `AGY_MODEL`,
 `AGY_TIMEOUT`, or `EXEC_EFFORT` only at the user's request.
 Codex is no longer used (owner decision 2026-11-20). Implementation runs on agy
-`Gemini 4 Neon` at the level of `EXEC_EFFORT`: `high` by default
-(`Gemini 4 Neon (High)`), and `EXEC_EFFORT=xhigh` (`Gemini 4 Neon (XHigh)`) for
+`Gemini Neon` at the level of `EXEC_EFFORT`: `high` by default
+(`Gemini Neon (High)`), and `EXEC_EFFORT=xhigh` (`Gemini Neon (XHigh)`) for
 complex architectural, concurrency, C-API, or protocol plans, a plan the owner
 marks as hard, or after a `high` run fails on reasoning, not on environment.
 `low` and `medium` map to the matching Neon levels; Neon has no `max`/`ultra`
 level, and `run.sh` refuses any other value. agy loads `AGENTS.md` through
 `GEMINI.md`, so prompts never ask it to re-read the file. Keep `AGENTS.md` lean:
 history goes to `docs/releases/HISTORY.md`, not the top of `AGENTS.md`.
-Plan review uses only `Gemini 4 Carbon (High)` (owner decision 2026-11-11):
-`run.sh` refuses Gemini 4 Argon, Gemini 3.8 Flash, and lower Carbon levels for
+Plan review uses only `Gemini Neon (XHigh)` (owner decision 2026-12-18):
+`run.sh` refuses Gemini 4 Argon, Gemini 3.8 Flash, Carbon, and lower Neon levels for
 `AGY_MODEL`, even with `--dry-run`. A review that exceeds `AGY_TIMEOUT` (default
 5400 s) is stopped with its process group and exits as an incomplete review.
 

@@ -39,7 +39,7 @@ final class RemoteMusicBridge {
             confirmedQueue = music.queue
             queueRevision = UUID()
         }
-        if confirmedLibrary != music.store.library {
+        if !confirmedLibrary.hasSameLibraryState(as: music.store.library) {
             confirmedLibrary = music.store.library
             libraryRevision = UUID()
             queueRevision = UUID()

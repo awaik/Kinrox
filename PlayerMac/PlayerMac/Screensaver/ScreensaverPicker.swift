@@ -87,6 +87,7 @@ struct ScreensaverPickerPopover: ViewModifier {
                 // Let the popover close before the screensaver covers the window.
                 Task { @MainActor in start(kind) }
             }
+            .popoverContent()
         }
     }
 }

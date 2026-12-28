@@ -75,10 +75,9 @@ struct DiscoveryTrackRow: View {
                     .foregroundStyle(playing ? Palette.flame : Palette.textPrimary)
                     .lineLimit(1)
             }
-            Text(subtitle)
+            TrackRowLinks(model: model, track: track)
                 .font(.system(size: 11))
                 .foregroundStyle(Palette.textSecondary)
-                .lineLimit(1)
         }
     }
 
@@ -118,10 +117,6 @@ struct DiscoveryTrackRow: View {
     private func hideTrack() {
         model.notInterested(track: track)
         hide(L10n.format("Hidden “%@” from Similar", track.title))
-    }
-
-    private var subtitle: String {
-        track.albumTitle.isEmpty ? track.artistNames : "\(track.artistNames) · \(track.albumTitle)"
     }
 
     private var actions: some View {

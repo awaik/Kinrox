@@ -17,6 +17,7 @@ struct SourceColumn: View {
                     case .home: homeContent
                     case .playlists:
                         ForEach(model.filteredLeftPlaylists) { playlistRow($0) }
+                        remotePlaylistRows
                     case .artists:
                         ForEach(model.filteredLeftArtists) { artistRow($0) }
                     case .albums:
@@ -62,6 +63,7 @@ struct SourceColumn: View {
                     Palette.textTertiary)
                 TextField(L10n.text("Search"), text: $model.leftFilterQuery)
                     .textFieldStyle(.plain).font(.system(size: 12))
+                    .onChange(of: model.leftFilterQuery) { _, _ in model.searchPlaylists() }
                 if !model.leftFilterQuery.isEmpty {
                     Button {
                         model.leftFilterQuery = ""
@@ -264,6 +266,25 @@ struct SourceColumn: View {
         }
     }
 
+    @ViewBuilder
+    private var remotePlaylistRows: some View {
+        let matches = model.remotePlaylistMatches
+        if !matches.isEmpty {
+            heading("Spotify")
+            ForEach(matches) { playlistRow($0) }
+        } else if let error = model.visiblePlaylistSearchError {
+            heading("Spotify")
+            VStack(alignment: .leading, spacing: 6) {
+                Text(error).font(.system(size: 11)).foregroundStyle(Palette.textSecondary)
+                Button(L10n.text("Retry"), action: model.retryPlaylistSearch)
+                    .buttonStyle(.plainFullArea).font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.flame)
+            }.padding(.horizontal, 10).padding(.vertical, 4)
+        } else if model.showsNoPlaylistResults {
+            Text(L10n.text("No results")).foregroundStyle(Palette.textSecondary).padding(10)
+        }
+    }
+
     private func playlistRow(_ playlist: MusicPlaylist) -> some View {
         let selected = model.selection.source == .playlist(playlist.id)
         return HStack(spacing: 4) {
@@ -280,8 +301,11 @@ struct SourceColumn: View {
                     Text(playlist.title).lineLimit(1)
                     Spacer(minLength: 4)
                     if tracksReadable(playlist) {
-                        Text(playlist.trackIDs.count.formatted())
-                            .monospacedDigit().foregroundStyle(Palette.textTertiary)
+                        Text(
+                            model.isPlaylistMembershipKnown(playlist) || !playlist.trackIDs.isEmpty
+                                ? playlist.trackIDs.count.formatted() : "—"
+                        )
+                        .monospacedDigit().foregroundStyle(Palette.textTertiary)
                     } else {
                         Image(systemName: "lock.fill").font(.system(size: 9))
                             .foregroundStyle(Palette.textTertiary)
@@ -437,59 +461,5 @@ struct SourceColumn: View {
         case .artists: model.filteredLeftArtists.count
         case .albums: model.filteredLeftAlbums.count
         }
-    }
-}
-
-struct MusicSourcePicker: View {
-    @Bindable var model: MusicViewModel
-    var body: some View {
-        HStack(spacing: 8) {
-            Picker(
-                L10n.text("Library"),
-                selection: Binding(
-                    get: { model.selection.source },
-                    set: { source in
-                        if case .albums = source {
-                            model.openAlbumsOverview()
-                        } else if source == .similar {
-                            model.openSimilar()
-                        } else {
-                            model.select(source)
-                        }
-                    })
-            ) {
-                Text(L10n.text("Similar & discovery")).tag(MusicSource.similar)
-                Text(L10n.text("Liked tracks")).tag(MusicSource.liked)
-                Text(L10n.text("All albums")).tag(MusicSource.albums)
-                Text(L10n.text("Queue")).tag(MusicSource.queue)
-                ForEach(model.library.playlists) { Text($0.title).tag(MusicSource.playlist($0.id)) }
-                ForEach(model.catalog.artists.filter { !$0.isVariousArtists }) {
-                    Text($0.name).tag(MusicSource.artist($0.id))
-                }
-                if !model.query.isEmpty { Text(model.query).tag(MusicSource.search(model.query)) }
-            }.labelsHidden().pickerStyle(.menu).controlSize(.large)
-            if model.selection.source == .albums && !model.isAlbumsOverview {
-                Button {
-                    model.openAlbumsOverview()
-                } label: {
-                    Text(L10n.text("All albums"))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Palette.flame)
-                        .padding(.horizontal, 10)
-                        .frame(height: 26)
-                        .background(Palette.glassStrong, in: RoundedRectangle(cornerRadius: 6))
-                }
-                .buttonStyle(.plainFullArea)
-            }
-        }
-        .padding(8)
-    }
-}
-
-extension MusicArtist {
-    /// Spotify's placeholder credit for compilations; not a real artist to browse.
-    var isVariousArtists: Bool {
-        name.compare("Various Artists", options: [.caseInsensitive, .diacriticInsensitive])
-            == .orderedSame
     }
 }

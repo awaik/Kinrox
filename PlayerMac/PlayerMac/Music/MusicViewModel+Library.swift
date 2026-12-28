@@ -21,11 +21,15 @@ extension MusicViewModel {
         discoveryRequestID = UUID()
         browsingTask?.cancel()
         syncTask?.cancel()
+        playlistRefreshTask?.cancel()
+        playlistRefreshTask = nil
+        clearPlaylistSearch()
         (self.store as? SpotifyLibraryStore)?.onChange = nil
         self.store = store
         _ = synchronizeDiscoveryConsent()
         listenBrainzStatus = listenBrainzEnabled ? .ready : .off
         observeDiscoveryStore()
+        syncPinnedPlaylist()
         if store is DisconnectedMusicLibraryStore {
             notInterestedTrackIDs.removeAll()
             notInterestedArtistIDs.removeAll()
@@ -130,7 +134,11 @@ extension MusicViewModel {
         guard let store = store as? SpotifyLibraryStore, !isRefreshing else { return }
         isRefreshing = true
         isLoading = store.isInitialLoading
-        statusMessage = L10n.text("Loading Spotify library…")
+        let loadingMessage = L10n.text("Loading Spotify library…")
+        statusMessage = loadingMessage
+        // The library refresh reads tracks only for editable playlists. The open playlist may be
+        // a subscription, and at launch its first load failed before the account connected.
+        reloadOpenPlaylist()
         syncTask = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -144,7 +152,13 @@ extension MusicViewModel {
                 guard self.store === store else { return }
                 self.acceptLibrary(store)
                 if let id = self.selection.albumID { try await store.loadAlbum(id) }
-                self.statusMessage = nil
+                if case .playlist(let id) = self.selection.source, self.selection.albumID == nil,
+                    store.playlistsNeedingLiveCheck.contains(id)
+                {
+                    self.reloadOpenPlaylist()
+                }
+                // Keep an error reported meanwhile by the open playlist.
+                if self.statusMessage == loadingMessage { self.statusMessage = nil }
                 if self.selection.source == .similar, !self.isDiscovering {
                     self.refreshAutomaticDiscovery()
                 }

@@ -164,7 +164,7 @@ extension SpotifyLibraryStore {
                 playlist = try await client.createPlaylist(name: title).model()
                 guard !isClosed, session == sessionGeneration else { throw CancellationError() }
                 pendingCreation = (title, trackID, playlist)
-                installPlaylist(playlist)
+                installPlaylist(playlist, allowLibraryAddition: true)
             }
             keys.insert("playlist:" + playlist.id)
             invalidate(keys)
@@ -174,7 +174,7 @@ extension SpotifyLibraryStore {
             guard !isClosed, session == sessionGeneration else { throw CancellationError() }
             playlist.trackIDs = [trackID]
             pendingCreation = nil
-            installPlaylist(playlist)
+            installPlaylist(playlist, allowLibraryAddition: true)
             mark("playlist:" + playlist.id, ttl: 0, snapshot: playlist.snapshotID)
             // Creating one playlist does not imply that the entire collection was loaded.
             resources["playlists"]?.expiresAt = .distantPast

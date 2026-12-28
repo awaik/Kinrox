@@ -71,36 +71,10 @@ struct DiscoverySeedHeader: View {
         }
         .dropDestination(for: String.self) { values, _ in
             guard let payload = values.first else { return false }
-            return reseed(with: payload)
+            return model.handleDiscoveryDrop(payload)
         } isTargeted: {
             dropTargeted = $0
         }
-    }
-
-    /// Accepts the same drag payloads as the queue: tracks, albums, playlists and queue rows.
-    private func reseed(with payload: String) -> Bool {
-        if payload.hasPrefix("track:"),
-            let track = model.catalog.track(id: String(payload.dropFirst(6)))
-        {
-            model.openSimilar(forTrack: track)
-        } else if payload.hasPrefix("album:"),
-            let album = model.catalog.album(id: String(payload.dropFirst(6)))
-        {
-            model.openSimilar(album: album)
-        } else if payload.hasPrefix("playlist:"),
-            let playlist = model.library.playlists.first(where: {
-                $0.id == String(payload.dropFirst(9))
-            })
-        {
-            model.openSimilar(playlist: playlist)
-        } else if let id = UUID(uuidString: payload),
-            let item = model.queue.items.first(where: { $0.id == id })
-        {
-            model.openSimilar(forTrack: item.track)
-        } else {
-            return false
-        }
-        return true
     }
 
     private func seedRow(compact: Bool) -> some View {

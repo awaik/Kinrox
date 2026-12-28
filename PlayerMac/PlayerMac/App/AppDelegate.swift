@@ -57,6 +57,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return URL(fileURLWithPath: path)
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard !isRunningTests, !isTerminating, session.music.isWorkspaceActive else { return }
+        session.music.refreshPlaylistsIfStale()
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool)
         -> Bool
     {

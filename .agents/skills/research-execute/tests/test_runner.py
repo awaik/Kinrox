@@ -196,15 +196,15 @@ class RunnerTests(unittest.TestCase):
         self.run_pipeline(self.doc)
         args = self.exec_args()
         self.assertEqual(len(args), 1)
-        self.assertTrue(args[0].startswith('agy --dangerously-skip-permissions --model Gemini 4 Neon (High)'), args)
+        self.assertTrue(args[0].startswith('agy --dangerously-skip-permissions --model Gemini Neon (High)'), args)
         self.assertIn('--output-format json', args[0])
         run = self.latest()
         self.assertIn('RESULT: DONE', (run / 'execute-2.last.md').read_text())
-        self.assertIn('implementation: agy Gemini 4 Neon (High)', (run / 'summary.md').read_text())
+        self.assertIn('implementation: agy Gemini Neon (High)', (run / 'summary.md').read_text())
         self.assertIn("EXEC_SESSION=agy:fixture-conv", (run / 'state.env').read_text())
 
     def test_effort_selects_matching_neon_level(self):
-        for effort, model in (('medium', 'Gemini 4 Neon (Medium)'), ('xhigh', 'Gemini 4 Neon (XHigh)')):
+        for effort, model in (('medium', 'Gemini Neon (Medium)'), ('xhigh', 'Gemini Neon (XHigh)')):
             with self.subTest(effort=effort):
                 result = self.run_pipeline('--dry-run', self.doc, env={'EXEC_EFFORT': effort})
                 self.assertIn(f'agy implementation ({model})', result.stderr)
@@ -218,16 +218,16 @@ class RunnerTests(unittest.TestCase):
         self.run_pipeline(self.doc, expected=12)
         self.assertIn('Exit code: 1', (self.latest() / 'summary.md').read_text())
 
-    def test_review_uses_carbon_high_with_5400_second_timeout(self):
+    def test_review_uses_neon_xhigh_with_5400_second_timeout(self):
         self.run_pipeline(self.doc)
-        self.assertEqual((self.root / 'models.txt').read_text(), 'Gemini 4 Carbon (High)')
+        self.assertEqual((self.root / 'models.txt').read_text(), 'Gemini Neon (XHigh)')
         summary = (self.latest() / 'summary.md').read_text()
-        self.assertIn('review: agy Gemini 4 Carbon (High) (timeout 5400s)', summary)
+        self.assertIn('review: agy Gemini Neon (XHigh) (timeout 5400s)', summary)
 
-    def test_google_models_other_than_carbon_high_are_refused(self):
+    def test_google_models_other_than_neon_xhigh_are_refused(self):
         forbidden = [f'Gemini 4 Argon ({level})' for level in ('Low', 'Medium', 'High')]
         forbidden += [f'Gemini 3.8 Flash ({level})' for level in ('Low', 'Medium', 'High')]
-        forbidden += ['gemini-4-argon-high', 'gemini-3.8-flash-low', 'Gemini 4 Carbon (Medium)']
+        forbidden += ['gemini-4-argon-high', 'gemini-3.8-flash-low', 'Gemini Carbon (High)', 'Gemini Neon (High)']
         for model in forbidden:
             with self.subTest(model=model):
                 result = self.run_pipeline('--dry-run', self.doc, expected=1, env={'AGY_MODEL': model})

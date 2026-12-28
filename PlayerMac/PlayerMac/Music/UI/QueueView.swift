@@ -258,10 +258,9 @@ private struct CompactQueueRow: View {
                         .foregroundStyle(isCurrent ? Palette.flame : Palette.textPrimary)
                         .lineLimit(1)
                 }
-                Text(track.artistNames)
+                TrackRowLinks(model: model, track: track, showsAlbum: false)
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

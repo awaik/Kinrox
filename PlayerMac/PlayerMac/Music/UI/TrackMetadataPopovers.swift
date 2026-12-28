@@ -47,6 +47,7 @@ struct TrackArtistLink: View {
                         model: model,
                         artists: model.previewArtists.isEmpty ? track.artists : model.previewArtists
                     )
+                    .popoverContent()
                 }
             }
         }
@@ -101,7 +102,9 @@ struct TrackAlbumLink: View {
                     AlbumPreviewPopover(
                         model: model,
                         albumID: model.previewAlbumID ?? track.albumID,
-                        fallbackTrack: model.previewAlbumTrack ?? track)
+                        fallbackTrack: model.previewAlbumTrack ?? track
+                    )
+                    .popoverContent()
                 }
             }
         }
@@ -159,7 +162,6 @@ struct AlbumPreviewPopover: View {
                             .font(.system(size: 16, weight: .bold))
                             .foregroundStyle(Palette.textPrimary)
                             .lineLimit(2)
-                            .help(title)
                     }
                     Spacer(minLength: 0)
                     if let album {
@@ -341,7 +343,6 @@ struct ArtistPreviewPopover: View {
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundStyle(Palette.textPrimary)
                                 .lineLimit(2)
-                                .help(artist.name)
                         }
                         Spacer(minLength: 0)
                         MusicHeart(

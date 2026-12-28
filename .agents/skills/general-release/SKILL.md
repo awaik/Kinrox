@@ -1,6 +1,6 @@
 ---
 name: general-release
-description: "General Kinrox Mac release at the owner's explicit request ('release', '/general-release', and equivalents in their language): reviews everything accumulated on main above origin/main through Codex (gpt-6.2-astra, high reasoning effort), assesses and applies findings through agy (Gemini 4 Neon High), the orchestrator's control, then the orchestrator itself bumps the version, runs the checks, builds the signed notarized DMG with Scripts/build-release.sh, commits, tags, pushes, publishes the GitHub Release, updates the website and Sparkle appcast, and verifies Pages and the live feed. Do not use inside stage agents. The iPhone Remote App Store release is separate."
+description: "General Kinrox Mac release at the owner's explicit request ('release', '/general-release', and equivalents in their language): reviews everything accumulated on main above origin/main through Codex (gpt-6.3-astra, high reasoning effort), assesses and applies findings through agy (Gemini Neon High), the orchestrator's control, then the orchestrator itself bumps the version, runs the checks, builds the signed notarized DMG with Scripts/build-release.sh, commits, tags, pushes, publishes the GitHub Release, updates the website and Sparkle appcast, and verifies Pages and the live feed. Do not use inside stage agents. The iPhone Remote App Store release is separate."
 ---
 
 # General Kinrox Mac release
@@ -16,25 +16,25 @@ are not carried into the chat. Reading or copying this skill does not authorize 
 | Stage | Who | Result |
 |---|---|---|
 | 0. Single tree | you | one main checkout on `main`, no extra branches or worktrees |
-| 1. Review | `codex exec --dangerously-bypass-approvals-and-sandbox --model gpt-6.2-astra --config model_reasoning_effort="high"`, timeout 5400 s, [`prompts/review.md`](prompts/review.md) | `review.md`: CRITICAL / MAJOR / MINOR and release readiness |
-| 2. Apply | `agy --dangerously-skip-permissions --model "Gemini 4 Neon (High)" --output-format json`, [`prompts/apply.md`](prompts/apply.md) | justified findings fixed locally, targeted checks green |
+| 1. Review | `codex exec --dangerously-bypass-approvals-and-sandbox --model gpt-6.3-astra --config model_reasoning_effort="high"`, timeout 5400 s, [`prompts/review.md`](prompts/review.md) | `review.md`: CRITICAL / MAJOR / MINOR and release readiness |
+| 2. Apply | `agy --dangerously-skip-permissions --model "Gemini Neon (High)" --output-format json`, [`prompts/apply.md`](prompts/apply.md) | justified findings fixed locally, targeted checks green |
 | 3. Control | you | `control.md` with the verdict, including performance measurements |
-| 4. Release | you, from the rendered [`prompts/release-orchestrator.md`](prompts/release-orchestrator.md) + [`prompts/release.md`](prompts/release.md); `RELEASE_AGENT=agy` hands it to agy `Gemini 4 Neon (Medium)` | version bump, notes, full checks, `build-release.sh`, commit, tag, push, GitHub Release, site and appcast, Pages check |
+| 4. Release | you, from the rendered [`prompts/release-orchestrator.md`](prompts/release-orchestrator.md) + [`prompts/release.md`](prompts/release.md); `RELEASE_AGENT=agy` hands it to agy `Gemini Neon (Medium)` | version bump, notes, full checks, `build-release.sh`, commit, tag, push, GitHub Release, site and appcast, Pages check |
 | 5. Verify and report | you | independent check of Git, GitHub, and the live site; report to the owner |
 
 [`run.sh`](run.sh) runs the agent stages from this directory. Keep the inherited model
 defaults; change `REVIEW_TIMEOUT`, `AGY_TIMEOUT`, `APPLY_EFFORT`, `RELEASE_AGENT`, or
 `RELEASE_EFFORT` only at the owner's request.
-The apply and agent-release stages run on agy `Gemini 4 Neon` (owner decision 2026-11-20)
-at the level of their effort: apply at `high` (`Gemini 4 Neon (High)`), and
-`APPLY_EFFORT=xhigh` (`Gemini 4 Neon (XHigh)`) for complex architectural packages, a package
+The apply and agent-release stages run on agy `Gemini Neon` (owner decision 2026-11-20)
+at the level of their effort: apply at `high` (`Gemini Neon (High)`), and
+`APPLY_EFFORT=xhigh` (`Gemini Neon (XHigh)`) for complex architectural packages, a package
 the owner marks as hard, or after a `high` round fails on reasoning; an agent release
-(`RELEASE_AGENT=agy`, owner's request only) at `medium` (`Gemini 4 Neon (Medium)`). Neon has no
+(`RELEASE_AGENT=agy`, owner's request only) at `medium` (`Gemini Neon (Medium)`). Neon has no
 `max`/`ultra` level, and `run.sh` refuses any other value. The release is yours by default.
 agy loads `AGENTS.md` through `GEMINI.md`, so prompts never ask it to re-read the file. Keep
 `AGENTS.md` lean: release history goes to `docs/releases/HISTORY.md`. The review uses only
-Codex `gpt-6.2-astra` with `high` reasoning effort (owner decision 2026-12-06, replacing
-agy `Gemini 4 Carbon (High)`); `run.sh` refuses any other `REVIEW_MODEL` or `REVIEW_EFFORT`.
+Codex `gpt-6.3-astra` with `high` reasoning effort (owner decisions 2026-12-06 and 2026-12-12, replacing
+agy `Gemini Carbon (High)`); `run.sh` refuses any other `REVIEW_MODEL` or `REVIEW_EFFORT`.
 Codex reads `AGENTS.md` itself; `run.sh` raises `project_doc_max_bytes` (`CODEX_DOC_BYTES`,
 131072) so the file is not truncated. A review longer than `REVIEW_TIMEOUT` is stopped with
 its process group; the agy idle watchdog does not apply to the Codex review.

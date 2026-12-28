@@ -69,7 +69,7 @@ struct TrackHeart: View {
                         }
                     ), arrowEdge: .bottom
                 ) {
-                    LikePopover(model: model, track: track)
+                    LikePopover(model: model, track: track).popoverContent()
                 }
             }
         }

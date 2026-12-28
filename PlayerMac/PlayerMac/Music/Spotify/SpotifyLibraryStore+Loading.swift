@@ -37,16 +37,30 @@ extension SpotifyLibraryStore {
                 catalog.merge(artists: values)
                 mark(key)
             case "playlists":
+                let detailVersionsBefore = playlistDetailVersions
                 let result = try await client.resourcePages(
                     SpotifyPlaylist.self, path: "me/playlists?limit=50", etag: etag)
                 guard accepts(key, stamp: version) else { return }
                 if let values = result.value {
-                    library.playlists = values.filter {
+                    let models = values.filter {
                         !isExcludedQueuePlaylist(id: $0.id, title: $0.name, ownerID: $0.owner.id)
                     }.map { remote in
+                        if playlistDetailVersions[remote.id] != detailVersionsBefore[remote.id],
+                            let existing = library.playlist(id: remote.id)
+                        {
+                            // A live detail response completed after this summary started; keep it
+                            // intact and recheck live if the snapshots disagree.
+                            if existing.snapshotID != (remote.snapshotID ?? "") {
+                                playlistsNeedingLiveCheck.insert(remote.id)
+                            }
+                            return existing
+                        }
+                        // Keep previous tracks visible until reloaded while clearing resource
+                        // completeness so mutations and refreshes know membership is unconfirmed.
                         let ids =
                             index.trackIDs(
-                                playlistID: remote.id, snapshotID: remote.snapshotID ?? "") ?? []
+                                playlistID: remote.id, snapshotID: remote.snapshotID ?? "")
+                            ?? library.playlist(id: remote.id)?.trackIDs ?? []
                         if resources["playlist:" + remote.id]?.snapshotID != remote.snapshotID {
                             resources["playlist:" + remote.id] = nil
                         }
@@ -56,6 +70,12 @@ extension SpotifyLibraryStore {
                         }
                         return model
                     }
+                    let currentIDs = Set(models.map(\.id))
+                    for id in Set(library.playlists.map(\.id)).subtracting(currentIDs) {
+                        resources["playlist:" + id] = nil
+                        playlistsNeedingLiveCheck.remove(id)
+                    }
+                    library.replacePlaylists(models)
                     rebuildIndex()
                 }
                 mark(key, etag: result.etag)
@@ -173,6 +193,8 @@ extension SpotifyLibraryStore {
                 {
                     guard accepts(key, stamp: version) else { return }
                     restrictedPlaylistIDs.remove(id)
+                    playlistsNeedingLiveCheck.remove(id)
+                    recordPlaylistDetail(id)
                     installPlaylist(remote.model(trackIDs: ids))
                     mark(key, snapshot: snapshot)
                     await publish()
@@ -184,9 +206,11 @@ extension SpotifyLibraryStore {
                 } catch SpotifyError.forbidden where !requireEditable {
                     guard accepts(key, stamp: version) else { return }
                     restrictedPlaylistIDs.insert(id)
+                    playlistsNeedingLiveCheck.remove(id)
+                    recordPlaylistDetail(id)
                     resources[key] = nil
                     let existingIDs =
-                        library.playlists.first(where: { $0.id == id })?.trackIDs ?? []
+                        library.playlist(id: id)?.trackIDs ?? []
                     var restrictedModel = remote.model(trackIDs: existingIDs)
                     restrictedModel.itemsAvailable = false
                     installPlaylist(restrictedModel)
@@ -208,6 +232,8 @@ extension SpotifyLibraryStore {
                     },
                     albums: entries.compactMap { $0.value?.album?.model() })
                 restrictedPlaylistIDs.remove(id)
+                playlistsNeedingLiveCheck.remove(id)
+                recordPlaylistDetail(id)
                 installPlaylist(after.model(trackIDs: ids))
                 mark(key, snapshot: snapshot)
                 index.update(playlistID: id, snapshotID: snapshot, trackIDs: ids)
@@ -217,11 +243,17 @@ extension SpotifyLibraryStore {
             throw SpotifyError.invalidResponse
         }
     }
-    func installPlaylist(_ playlist: MusicPlaylist) {
-        if let offset = library.playlists.firstIndex(where: { $0.id == playlist.id }) {
-            library.playlists[offset] = playlist
-        } else {
-            library.playlists.append(playlist)
+    func recordPlaylistDetail(_ id: String) {
+        playlistDetailVersion &+= 1
+        playlistDetailVersions[id] = playlistDetailVersion
+    }
+    func installPlaylist(_ playlist: MusicPlaylist, allowLibraryAddition: Bool = false) {
+        let evicted = library.install(
+            playlist, pinning: pinnedPlaylistID, allowLibraryAddition: allowLibraryAddition)
+        for id in evicted {
+            index.invalidate(id)
+            resources["playlist:" + id] = nil
+            playlistsNeedingLiveCheck.remove(id)
         }
     }
     func ensureEditablePlaylistsLoaded() async throws {

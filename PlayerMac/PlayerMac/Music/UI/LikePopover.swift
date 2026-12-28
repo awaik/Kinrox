@@ -18,7 +18,6 @@ struct LikePopover: View {
                 .foregroundStyle(Palette.ember).font(.system(size: 13, weight: .medium))
                 Text(track.title + " — " + track.artistNames)
                     .font(.system(size: 12)).foregroundStyle(Palette.textSecondary).lineLimit(2)
-                    .help(track.title + " — " + track.artistNames)
             }.padding(16)
             Divider()
             section(L10n.text("Add to playlist"))
@@ -35,10 +34,13 @@ struct LikePopover: View {
                             )
                         ) {
                             HStack {
-                                Text(playlist.title).help(playlist.title).lineLimit(1)
+                                Text(playlist.title).lineLimit(1)
                                 Spacer()
-                                Text(playlist.trackIDs.count.formatted()).monospacedDigit()
-                                    .foregroundStyle(Palette.textTertiary)
+                                Text(
+                                    model.isPlaylistMembershipKnown(playlist)
+                                        || !playlist.trackIDs.isEmpty
+                                        ? playlist.trackIDs.count.formatted() : "—"
+                                ).monospacedDigit().foregroundStyle(Palette.textTertiary)
                             }
                         }.toggleStyle(.checkbox).frame(height: 32).padding(.horizontal, 16)
                             .contextMenu { SpotifyContentLink(kind: "playlist", id: playlist.id) }
@@ -69,8 +71,7 @@ struct LikePopover: View {
                         get: { model.library.followedArtistIDs.contains(artist.id) },
                         set: { model.setFollowed(artist, followed: $0) }
                     )
-                ).toggleStyle(.checkbox).frame(height: 32).padding(.horizontal, 16).help(
-                    artist.name)
+                ).toggleStyle(.checkbox).frame(height: 32).padding(.horizontal, 16)
             }
             Divider().padding(.top, 8)
             Text(L10n.text("Saved immediately · Esc to close"))

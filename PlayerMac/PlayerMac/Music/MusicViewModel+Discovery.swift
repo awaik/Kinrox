@@ -10,9 +10,11 @@ extension MusicViewModel {
         leftFilterQuery = ""
         selectedPlaylistTheme = nil
         discoveredThemePlaylists = []
+        clearPlaylistSearch()
         if section == .albums {
             openAlbumsOverview()
         }
+        if section == .playlists { refreshPlaylistsIfStale() }
     }
 
     func collapseLeftSection() {
@@ -20,6 +22,7 @@ extension MusicViewModel {
         leftFilterQuery = ""
         selectedPlaylistTheme = nil
         discoveredThemePlaylists = []
+        clearPlaylistSearch()
     }
 
     func openAlbumsOverview() {
@@ -66,7 +69,7 @@ extension MusicViewModel {
             var combined = localMatches
             for remote in discoveredThemePlaylists
             where !combined.contains(where: { $0.id == remote.id }) {
-                combined.append(remote)
+                combined.append(library.playlist(id: remote.id) ?? remote)
             }
             base = combined.isEmpty ? base : combined
         }
@@ -256,7 +259,7 @@ extension MusicViewModel {
     }
 
     func insertPlaylistInQueue(_ playlist: MusicPlaylist, before destination: UUID? = nil) {
-        let resolved = library.playlists.first { $0.id == playlist.id } ?? playlist
+        let resolved = library.playlist(id: playlist.id) ?? playlist
         let existing = resolved.trackIDs.compactMap { catalog.track(id: $0) }
         if !existing.isEmpty, !(store is SpotifyLibraryStore) {
             addTracksToQueue(existing, before: destination)
@@ -273,7 +276,7 @@ extension MusicViewModel {
                 guard self.store === store else { return }
                 self.catalog = store.catalog
                 self.library = store.library
-                let updated = self.library.playlists.first { $0.id == playlist.id } ?? resolved
+                let updated = self.library.playlist(id: playlist.id) ?? resolved
                 let tracks = updated.trackIDs.compactMap { self.catalog.track(id: $0) }
                 self.addTracksToQueue(tracks, before: destination)
             } catch is CancellationError {} catch {
@@ -284,6 +287,37 @@ extension MusicViewModel {
                 }
             }
         }
+    }
+
+    /// Resolves a dragged playlist across saved, browsed, theme and current catalog search rows.
+    func droppablePlaylist(id: String) -> MusicPlaylist? {
+        library.playlist(id: id)
+            ?? discoveredThemePlaylists.first(where: { $0.id == id })
+            ?? remotePlaylistMatches.first(where: { $0.id == id })
+    }
+
+    @discardableResult
+    func handleDiscoveryDrop(_ payload: String) -> Bool {
+        if payload.hasPrefix("track:"),
+            let track = catalog.track(id: String(payload.dropFirst(6)))
+        {
+            openSimilar(forTrack: track)
+        } else if payload.hasPrefix("album:"),
+            let album = catalog.album(id: String(payload.dropFirst(6)))
+        {
+            openSimilar(album: album)
+        } else if payload.hasPrefix("playlist:"),
+            let playlist = droppablePlaylist(id: String(payload.dropFirst(9)))
+        {
+            openSimilar(playlist: playlist)
+        } else if let id = UUID(uuidString: payload),
+            let item = queue.items.first(where: { $0.id == id })
+        {
+            openSimilar(forTrack: item.track)
+        } else {
+            return false
+        }
+        return true
     }
 
     @discardableResult
@@ -298,11 +332,9 @@ extension MusicViewModel {
             return true
         }
         if payload.hasPrefix("playlist:") {
-            let id = String(payload.dropFirst(9))
-            guard
-                let playlist = library.playlists.first(where: { $0.id == id })
-                    ?? discoveredThemePlaylists.first(where: { $0.id == id })
-            else { return false }
+            guard let playlist = droppablePlaylist(id: String(payload.dropFirst(9))) else {
+                return false
+            }
             insertPlaylistInQueue(playlist, before: destination)
             return true
         }

@@ -83,6 +83,9 @@ struct PlayerRootView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }
         }.ignoresSafeArea().preferredColorScheme(.dark)
+            // No blue focus rings around buttons anywhere in the window (owner request
+            // 2026-12-10); sheets and popovers inherit this.
+            .focusEffectDisabled()
             .animation(.spring(duration: 0.35), value: video.pairing?.prompt)
             .onChange(of: session.mode, initial: true) { _, mode in modeChanged(mode) }
             .onChange(of: session.isOnHome) { _, home in
